@@ -9,13 +9,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-:root{--fond:#26221F;--accent:#E86A1E;--accent-fonce:#B34E0E;--signal:#FFB03A;--papier:#FAF7F2;--encre:#2A2521;--gris:#5C554D;--ligne:#E3DCD2}
+:root{--fond:#0C1B26;--accent:#2AA7A0;--accent-fonce:#1D7A74;--signal:#F2B33D;--papier:#F4F6F5;--encre:#12262F;--gris:#33505D;--ligne:#D8E2E6}
 html{scroll-behavior:auto}
 body{margin:0;font-family:'Inter',system-ui,sans-serif;color:var(--encre);background:var(--papier)}
 h1,h2{font-family:'Archivo','Inter',sans-serif;font-weight:900;text-transform:uppercase;line-height:1.02;letter-spacing:-.01em}
 img{max-width:100%}
 /* BANDEAU DEMONSTRATION */
-.bandeau-demo{background:var(--signal);color:#26221F;text-align:center;font-weight:700;font-size:.88rem;line-height:1.45;padding:9px 14px}
+.bandeau-demo{background:var(--signal);color:var(--encre);text-align:center;font-weight:700;font-size:.88rem;line-height:1.45;padding:9px 14px}
 /* EN-TETE STATIQUE */
 header{background:var(--fond);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:16px 5vw}
 header .logo{font-family:'Archivo','Inter',sans-serif;font-weight:900;letter-spacing:.04em;font-size:1.1rem;text-transform:uppercase}
@@ -27,7 +27,7 @@ header .tel{font-weight:800;border:2px solid #fff;border-radius:999px;padding:7p
 /* HERO : image fixe */
 .hero{position:relative;background:var(--fond);color:#fff;overflow:hidden}
 .hero .fond-hero{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,23,19,.45),rgba(28,23,19,.05) 45%,rgba(28,23,19,.55))}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,27,38,.45),rgba(12,27,38,.05) 45%,rgba(12,27,38,.55))}
 .hero-contenu{position:relative;z-index:2;padding:84px 5vw 96px;max-width:1180px;margin:0 auto}
 .hero-contenu .l{display:block;font-family:'Archivo','Inter',sans-serif;font-weight:900;text-transform:uppercase;line-height:1.0;letter-spacing:-.01em;font-size:clamp(2.6rem,8.5vw,6.8rem)}
 .hero-contenu .l.couleur{color:var(--accent)}
@@ -47,7 +47,7 @@ header .tel{font-weight:800;border:2px solid #fff;border-radius:999px;padding:7p
 .confiance .grille{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
 .confiance .item{text-align:center;padding:8px 10px}
 .confiance .item b{display:block;font-family:'Archivo','Inter',sans-serif;font-weight:900;font-size:1.55rem;color:#fff;letter-spacing:.01em;line-height:1.15;text-transform:uppercase}
-.confiance .item span{display:block;color:#EFE9E1;font-size:1rem;font-weight:600;line-height:1.45;margin-top:6px}
+.confiance .item span{display:block;color:#E8EEF1;font-size:1rem;font-weight:600;line-height:1.45;margin-top:6px}
 @media(max-width:760px){.confiance .grille{grid-template-columns:1fr 1fr;gap:16px 12px}.confiance{padding:24px 5vw}.confiance .item b{font-size:1.25rem}.confiance .item span{font-size:.95rem}}
 /* SECTIONS */
 section.bloc{padding:56px 5vw;max-width:1180px;margin:0 auto}
@@ -61,9 +61,9 @@ figcaption{color:var(--gris);font-size:.95rem;line-height:1.5;margin-top:8px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .duo figure{position:relative}
 .duo img{width:100%;height:100%;max-height:420px;object-fit:cover;border-radius:8px;border:2px solid var(--encre);display:block}
-.duo .pastille{position:absolute;left:14px;top:14px;background:rgba(28,23,19,.88);color:#fff;border-radius:999px;padding:8px 16px;font-weight:700}
+.duo .pastille{position:absolute;left:14px;top:14px;background:rgba(10,30,42,.85);color:#fff;border-radius:999px;padding:8px 16px;font-weight:700}
 .duo .pastille b{color:var(--signal)}
-.duo .pastille.froid b{color:#9CC3E5}
+.duo .pastille.froid b{color:#7FB2D9}
 @media(max-width:760px){.duo{grid-template-columns:1fr}}
 /* SERVICES */
 .ligne{display:grid;grid-template-columns:56px 1fr auto;gap:16px;align-items:baseline;padding:22px 4px;border-top:2px solid var(--encre)}
@@ -87,20 +87,20 @@ figcaption{color:var(--gris);font-size:.95rem;line-height:1.5;margin-top:8px}
 /* ESTIMATION : bloc fixe, non interactif */
 .estimation{background:var(--fond);color:#fff;border-radius:8px;padding:32px}
 .estimation h3{font-family:'Archivo','Inter',sans-serif;font-weight:800;text-transform:uppercase;font-size:1.4rem;margin:0 0 10px}
-.estimation p{color:#EFE9E1;line-height:1.6;max-width:64ch}
+.estimation p{color:#E8EEF1;line-height:1.6;max-width:64ch}
 .estimation .points{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}
 .estimation .point{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:18px}
 .estimation .point b{display:block;color:var(--signal);font-family:'Archivo','Inter',sans-serif;font-weight:900;font-size:1.3rem;margin-bottom:6px}
-.estimation .point span{color:#EFE9E1;line-height:1.5;font-size:.95rem}
+.estimation .point span{color:#E8EEF1;line-height:1.5;font-size:.95rem}
 @media(max-width:860px){.estimation .points{grid-template-columns:1fr}.estimation{padding:24px}}
 /* SIGNATURE : visuel fixe de thermostat */
 .sig{background:var(--fond);color:#fff;padding:64px 5vw;text-align:center}
 .sig .gros{font-family:'Archivo','Inter',sans-serif;font-weight:900;font-size:clamp(3.4rem,14vw,9rem);line-height:1;color:var(--signal)}
 .sig .barre{width:min(420px,72vw);height:6px;background:rgba(255,255,255,.18);border-radius:99px;margin:18px auto 8px;overflow:hidden}
 .sig .barre i{display:block;height:100%;width:100%;background:var(--signal)}
-.sig .bornes{display:flex;justify-content:space-between;width:min(420px,72vw);margin:0 auto;font-size:.9rem;color:#EFE9E1;font-weight:700}
+.sig .bornes{display:flex;justify-content:space-between;width:min(420px,72vw);margin:0 auto;font-size:.9rem;color:#C9D6DD;font-weight:700}
 .sig h2{font-size:clamp(1.3rem,4.4vw,2.4rem);max-width:30ch;margin:26px auto 0}
-.sig p{color:#EFE9E1;max-width:58ch;margin:16px auto 0;line-height:1.55}
+.sig p{color:#C9D6DD;max-width:58ch;margin:16px auto 0;line-height:1.55}
 /* METHODE */
 .methode-grille{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .m-etape{background:#fff;border:2px solid var(--encre);border-radius:8px;padding:24px}
@@ -113,7 +113,7 @@ figcaption{color:var(--gris);font-size:.95rem;line-height:1.5;margin-top:8px}
 .qa h3{margin:0;font-size:1.05rem}
 .qa p{color:var(--gris);margin:10px 0 2px;line-height:1.55}
 /* CARTE FIXE (image OpenStreetMap, marqueurs statiques) */
-.carte{position:relative;border:2px solid var(--encre);border-radius:8px;overflow:hidden;background:#E9EFEA;line-height:0}
+.carte{position:relative;border:2px solid var(--encre);border-radius:8px;overflow:hidden;background:#E8EEF1;line-height:0}
 .carte img.fond-carte{width:100%;height:auto;display:block}
 .carte .pt{position:absolute;transform:translate(-50%,-50%);z-index:2;line-height:1.2}
 .carte .pt i{display:block;width:15px;height:15px;margin:0 auto;border-radius:50%;background:var(--accent);border:2.5px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.35)}
@@ -133,7 +133,7 @@ figcaption{color:var(--gris);font-size:.95rem;line-height:1.5;margin-top:8px}
 .contact-carte .gros-tel{font-family:'Archivo','Inter',sans-serif;font-weight:900;font-size:clamp(2rem,7vw,3.8rem);color:#fff;text-decoration:none;display:block;margin:12px 0}
 .contact-carte .btn{background:var(--fond)}
 .contact-carte .adresse{font-weight:600}
-footer{padding:30px 5vw;color:#4A443D;font-size:.92rem;line-height:1.6;max-width:1180px;margin:0 auto}
+footer{padding:30px 5vw;color:#43565F;font-size:.92rem;line-height:1.6;max-width:1180px;margin:0 auto}
 @media(max-width:760px){section.bloc{padding:32px 5vw}.contact-carte{padding:26px 18px}footer{padding:22px 5vw}}
 </style>
 </head>
