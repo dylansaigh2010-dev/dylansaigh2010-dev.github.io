@@ -113,10 +113,16 @@ section.bloc h2 .c{color:var(--accent)}
 /* AFFICHE ANIMÉE (demande utilisateur 06/12/2026, 02 h 35 : « mets un
    effet visuel sur cette image que tu n'arrives pas à animer ») :
    l'image poster de chaque vidéo vit DERRIÈRE elle, animée d'un effet
-   cinématique lent — Ken Burns (zoom progressif 1,04 -> 1,15 avec
-   léger déplacement latéral, ~19 s en allers-retours fluides : le
-   même mouvement que la caméra qui glisse dans la vidéo d'origine)
-   + un balayage de lumière très doux qui traverse lentement l'image.
+   cinématique — Ken Burns (zoom progressif 1,07 -> 1,22 avec
+   déplacement latéral, ~11 s en allers-retours fluides : le même
+   mouvement que la caméra qui glisse dans la vidéo d'origine)
+   + un balayage de lumière qui traverse l'image toutes les ~7 s.
+   CORRECTION 06/12/2026, 13 h 34 : la première version (zoom
+   1,04 -> 1,15 en 19 s, balayage à 16 % toutes les 12 s) était
+   présente dans le code mais IMPERCEPTIBLE à l'œil — l'utilisateur
+   ne voyait aucun mouvement. Amplitude et rythme relevés pour que
+   le mouvement se voie dès les premières secondes, en restant
+   fluide et élégant.
    Si la vidéo joue, elle recouvre l'affiche et rien ne change pour
    ces visiteurs ; si elle ne démarre pas sur l'appareil du visiteur,
    le chien de garde pose la classe .masquee sur la vidéo (fondu
@@ -126,16 +132,16 @@ section.bloc h2 .c{color:var(--accent)}
    (demande explicite du propriétaire, comme le thermostat
    signature) mais en version encore plus douce : amplitude réduite,
    durée allongée, balayage atténué. */
-@keyframes kenburns{from{transform:scale(1.04) translateX(.8%)}to{transform:scale(1.15) translateX(-1.2%)}}
-@keyframes kenburns-doux{from{transform:scale(1.02) translateX(.3%)}to{transform:scale(1.06) translateX(-.5%)}}
-@keyframes balayage{0%{transform:translateX(-130%) skewX(-6deg)}38%{transform:translateX(130%) skewX(-6deg)}100%{transform:translateX(130%) skewX(-6deg)}}
+@keyframes kenburns{from{transform:scale(1.07) translateX(1%)}to{transform:scale(1.22) translateX(-2%)}}
+@keyframes kenburns-doux{from{transform:scale(1.03) translateX(.5%)}to{transform:scale(1.11) translateX(-1%)}}
+@keyframes balayage{0%{transform:translateX(-130%) skewX(-6deg)}42%{transform:translateX(130%) skewX(-6deg)}100%{transform:translateX(130%) skewX(-6deg)}}
 .hero .affiche{position:absolute;inset:0;overflow:hidden}
 .video-ambiance .affiche{position:absolute;top:0;left:0;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:8px}
-.affiche img{width:100%;height:100%;object-fit:cover;display:block;animation:kenburns 19s ease-in-out infinite alternate}
-.affiche::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 42%,rgba(255,241,205,.16) 50%,transparent 58%);transform:translateX(-130%) skewX(-6deg);animation:balayage 12s ease-in-out infinite;pointer-events:none}
+.affiche img{width:100%;height:100%;object-fit:cover;display:block;animation:kenburns 11s ease-in-out infinite alternate}
+.affiche::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 40%,rgba(255,241,205,.32) 50%,transparent 60%);transform:translateX(-130%) skewX(-6deg);animation:balayage 7s ease-in-out infinite;pointer-events:none}
 @media (prefers-reduced-motion: reduce){
-.affiche img{animation-name:kenburns-doux;animation-duration:34s}
-.affiche::after{animation-duration:22s;opacity:.5}
+.affiche img{animation-name:kenburns-doux;animation-duration:22s}
+.affiche::after{animation-duration:14s;opacity:.5}
 }
 /* PRODUIT ANNOTE */
 .produit{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center}
@@ -560,7 +566,7 @@ Aperçu privé — ce site est hébergé temporairement pour validation ; il ser
        si elle est en erreur, on bascule directement sur le secours.
        Cas limite : si la vidéo ne devient jamais prête (readyState < 2)
        tout en restant en pause, on révèle quand même l'affiche après
-       ~7,5 s (3 passages du chien de garde). */
+       ~4,5 s (3 passages du chien de garde). */
     setInterval(function(){
       if (secActif) return;
       if (v.error || v.networkState === 3) { activerSecours(); return; }
@@ -568,7 +574,7 @@ Aperçu privé — ce site est hébergé temporairement pour validation ; il ser
         if (v.readyState >= 2) { montrerBouton(); masquer(); }
         else if (++blocage >= 3) { montrerBouton(); masquer(); }
       }
-    }, 2500);
+    }, 1500);
     return {
       jouer: function(){ doitJouer = true; tenter(); },
       pause: function(){ doitJouer = false; v.pause(); cacherBouton(); demasquer(); }
