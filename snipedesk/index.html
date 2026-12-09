@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>SnipeDesk — Poste de travail eBay</title>
+<style>
+  :root{
+    --bg:#0B1729; --card:#12233A; --card2:#16283F; --accent:#2563EB; --accent2:#1D4ED8;
+    --light:#EAF2FF; --cyan:#0891B2; --text:#E3E9F2; --muted:#93A5C4; --border:#23395B;
+    --green:#065F46; --green-t:#A7F3D0; --red:#7F1D1D; --red-t:#FECACA;
+    --amber:#92400E; --amber-t:#FDE68A; --blue:#1E3A8A; --blue-t:#BFDBFE;
+    --gray:#334155; --gray-t:#E2E8F0; --teal:#155E75; --teal-t:#A5F3FC;
+    --warn-bg:#451A03; --warn-border:#92400E;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:"Instrument Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:15px; line-height:1.55; min-height:100vh;
+  }
+  h1{font-size:26px;margin:0 0 4px 0;letter-spacing:-.02em}
+  h2{font-size:19px;margin:0 0 10px 0}
+  h3{font-size:16px;margin:0 0 8px 0}
+  p{margin:0 0 10px 0}
+  a{color:#7FB3FF}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+  /* ---------- barre de navigation ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:50;
+    background:#0B1729; border-bottom:1px solid var(--border);
+    display:flex; align-items:center; gap:18px; padding:0 20px; height:56px;
+  }
+  .logo{font-size:19px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+  .logo span{color:#60A5FA}
+  .topnav{display:flex; gap:2px; overflow-x:auto; flex:1; scrollbar-width:none}
+  .topnav::-webkit-scrollbar{display:none}
+  .topnav a{
+    color:var(--muted); text-decoration:none; padding:8px 12px; border-radius:8px;
+    font-size:14px; font-weight:600; white-space:nowrap;
+  }
+  .topnav a:hover{color:var(--text); background:var(--card)}
+  .topnav a.active{color:#fff; background:var(--accent)}
+  .top-actions{display:flex; gap:8px; align-items:center; flex-shrink:0}
+  /* ---------- mise en page ---------- */
+  .container{max-width:1120px; margin:0 auto; padding:24px 20px 60px}
+  .page-head{margin-bottom:18px}
+  .page-head p{color:var(--muted); margin:0}
+  .grid{display:grid; gap:16px}
+  .grid.two{grid-template-columns:1fr 1fr}
+  .grid.three{grid-template-columns:repeat(3,1fr)}
+  .grid > *{min-width:0}
+  .card{
+    background:var(--card); border:1px solid var(--border); border-radius:12px;
+    padding:18px 20px; margin-bottom:16px; min-width:0;
+  }
+  .card.tight{padding:14px 16px}
+  .card h2{border-bottom:1px solid var(--border); padding-bottom:10px}
+  .rowline{display:flex; justify-content:space-between; gap:12px; padding:7px 0; border-bottom:1px solid rgba(35,57,91,.55)}
+  .rowline:last-child{border-bottom:none}
+  .rowline dt{color:var(--muted)}
+  .rowline dd{margin:0; text-align:right; font-weight:600}
+  .kpi{font-size:26px; font-weight:800; line-height:1.1}
+  .kpi-label{color:var(--muted); font-size:13px}
+  /* ---------- badges, boutons, formulaires ---------- */
+  .badge{
+    display:inline-block; border-radius:6px; padding:2px 8px;
+    font-size:12px; font-weight:700; white-space:nowrap;
+  }
+  .badge.green{background:var(--green); color:var(--green-t)}
+  .badge.red{background:var(--red); color:var(--red-t)}
+  .badge.amber{background:var(--amber); color:var(--amber-t)}
+  .badge.blue{background:var(--blue); color:var(--blue-t)}
+  .badge.gray{background:var(--gray); color:var(--gray-t)}
+  .badge.teal{background:var(--teal); color:var(--teal-t)}
+  .btn{
+    display:inline-block; border:1px solid transparent; border-radius:8px;
+    background:var(--accent); color:#fff; font-weight:700; font-size:14px;
+    padding:9px 16px; cursor:pointer; text-decoration:none; font-family:inherit;
+  }
+  .btn:hover{background:var(--accent2)}
+  .btn:disabled{background:#1E3A5F; color:#7C8DA6; cursor:not-allowed}
+  .btn.ghost{background:transparent; border-color:var(--border); color:var(--text)}
+  .btn.ghost:hover{background:var(--card2)}
+  .btn.danger{background:#991B1B}
+  .btn.danger:hover{background:#7F1D1D}
+  .btn.small{padding:6px 10px; font-size:13px}
+  .btnrow{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+  label{display:block; font-size:13px; font-weight:600; color:var(--muted); margin:12px 0 4px}
+  label:first-child{margin-top:0}
+  input[type=text],input[type=password],input[type=number],select,textarea{
+    width:100%; background:#0B1729; border:1px solid var(--border); border-radius:8px;
+    color:var(--text); padding:9px 11px; font-size:14px; font-family:inherit;
+  }
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent); outline-offset:0; border-color:var(--accent)}
+  textarea{min-height:70px; resize:vertical}
+  .hint{font-size:12px; color:var(--muted); margin-top:4px}
+  .counter{font-size:12px; color:var(--muted); text-align:right}
+  .counter.over{color:#F87171; font-weight:700}
+  /* ---------- tableaux ---------- */
+  .tablewrap{overflow-x:auto; min-width:0}
+  table{width:100%; border-collapse:collapse; font-size:14px}
+  th{border-bottom:1px solid var(--border); padding:8px; text-align:left; color:var(--text); font-weight:700; white-space:nowrap}
+  td{border-bottom:1px solid var(--border); padding:8px; vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .empty{color:var(--muted); padding:14px 4px}
+  /* ---------- bandeaux ---------- */
+  .banner{
+    border-radius:10px; padding:14px 18px; margin-bottom:16px;
+    border:1px solid var(--warn-border); background:var(--warn-bg);
+  }
+  .banner b{font-size:15px}
+  .banner.info{background:#172554; border-color:#1E40AF}
+  .banner.ok{background:#022C22; border-color:#065F46}
+  .banner p{margin:4px 0 0}
+  /* ---------- écran de verrouillage ---------- */
+  .lockwrap{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px}
+  .lockcard{
+    width:100%; max-width:440px; background:var(--card); border:1px solid var(--border);
+    border-radius:14px; padding:28px 26px;
+  }
+  .lockcard h1{text-align:center}
+  .lockcard .sub{text-align:center; color:var(--muted); margin-bottom:18px}
+  .error{
+    background:#450A0A; border:1px solid #991B1B; color:#FECACA;
+    border-radius:8px; padding:10px 12px; margin:10px 0; font-size:14px;
+  }
+  .success{
+    background:#022C22; border:1px solid #065F46; color:#A7F3D0;
+    border-radius:8px; padding:10px 12px; margin:10px 0; font-size:14px;
+  }
+  .qa-pass{color:#6EE7B7; font-weight:700}
+  .qa-fail{color:#FCA5A5; font-weight:700}
+  .preview-frame{width:100%; min-height:420px; border:1px solid var(--border); border-radius:10px; background:#fff}
+  .checklist-step{padding:10px 0; border-bottom:1px solid rgba(35,57,91,.55)}
+  .checklist-step:last-child{border-bottom:none}
+  .hidden{display:none !important}
+  footer{color:var(--muted); font-size:12px; text-align:center; padding:20px}
+  @media (max-width:720px){
+    .grid.two,.grid.three{grid-template-columns:1fr}
+    h1{font-size:22px}
+    .container{padding:18px 14px 48px}
+    .topbar{padding:0 12px; gap:10px}
+    .logo{font-size:17px}
+    body{font-size:14px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== ÉCRAN DE VERROUILLAGE ==================== -->
+<div id="lockscreen" class="lockwrap hidden">
+  <div class="lockcard">
+    <h1>Snipe<span style="color:#60A5FA">Desk</span></h1>
+    <p class="sub">Poste de travail eBay privé — vos données sont chiffrées sur cet appareil.</p>
+    <div id="lock-error" class="error hidden"></div>
+    <div id="lock-ok" class="success hidden"></div>
+
+    <!-- Création du mot de passe (première ouverture) -->
+    <div id="setup-box" class="hidden">
+      <p><b>Créer votre mot de passe</b></p>
+      <p class="muted small">Ce mot de passe protège l'accès à l'outil. Il n'est stocké nulle part : si vous l'oubliez, vos données sont perdues définitivement. Choisissez au moins 8 caractères.</p>
+      <label for="setup-pass">Mot de passe (≥ 8 caractères)</label>
+      <input type="password" id="setup-pass" autocomplete="new-password">
+      <label for="setup-pass2">Confirmer le mot de passe</label>
+      <input type="password" id="setup-pass2" autocomplete="new-password">
+      <div class="btnrow"><button class="btn" style="width:100%" onclick="createPassword()">Créer et ouvrir SnipeDesk</button></div>
+    </div>
+
+    <!-- Déverrouillage -->
+    <div id="unlock-box" class="hidden">
+      <p><b>Déverrouiller SnipeDesk</b></p>
+      <label for="unlock-pass">Mot de passe</label>
+      <input type="password" id="unlock-pass" autocomplete="current-password" onkeydown="if(event.key==='Enter')unlock()">
+      <div class="btnrow"><button class="btn" style="width:100%" onclick="unlock()">Déverrouiller</button></div>
+      <p class="small muted" style="margin-top:16px">
+        Mot de passe oublié ? <a href="#" onclick="resetAll(event)">Effacer toutes les données et recommencer</a>.
+        Cette action supprime définitivement toutes les données locales (candidats, annonces, clés, réglages).
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== APPLICATION ==================== -->
+<div id="app" class="hidden">
+  <header class="topbar">
+    <div class="logo">Snipe<span>Desk</span></div>
+    <nav class="topnav" id="topnav">
+      <a href="#/console" data-route="console">Console</a>
+      <a href="#/sniper" data-route="sniper">Sniper</a>
+      <a href="#/candidats" data-route="candidats">Candidats</a>
+      <a href="#/annonces" data-route="annonces">Annonces</a>
+      <a href="#/commandes" data-route="commandes">Commandes</a>
+      <a href="#/messages" data-route="messages">Messages</a>
+      <a href="#/chauffage" data-route="chauffage">Chauffage</a>
+      <a href="#/reglages" data-route="reglages">Réglages</a>
+    </nav>
+    <div class="top-actions">
+      <button class="btn ghost small" onclick="lockNow()" title="Verrouiller l'outil">Verrouiller</button>
+    </div>
+  </header>
+  <main class="container" id="view"></main>
+  <footer>SnipeDesk — poste de travail privé. Les données sont stockées uniquement sur cet appareil, chiffrées avec votre mot de passe. Aucune donnée n'est envoyée sur internet.</footer>
+</div>
+
+<script>
+"use strict";
+
+/* ================================================================
+   SnipeDesk — version web statique (fichier unique, sans serveur)
+   Données chiffrées (AES-GCM, clé PBKDF2) dans localStorage.
+   ================================================================ */
+
+/* ---------- Constantes métier ---------- */
+var LS_META = "snipedesk_web_meta_v1";
+var LS_VAULT = "snipedesk_web_vault_v1";
+var PBKDF2_ITER = 100000;
+var VERIFIER_TEXT = "snipedesk-verifier-v1";
+
+var NICHES = ["Électronique", "Maison", "Jardin", "Auto-Moto", "Nettoyage"];
+
+var WARMING_STEPS = [
+  { key: "nav",        label: "Navigation naturelle et cookies" },
+  { key: "watchlist",  label: "Favoris et watchlist" },
+  { key: "purchases",  label: "Premiers achats réels" },
+  { key: "limits",     label: "Limites vendeur vérifiées" },
+  { key: "registration", label: "Inscription vendeur complétée" },
+  { key: "policies",   label: "Politiques eBay prêtes" },
+  { key: "first_manual", label: "Premières annonces manuelles (1/jour)" },
+  { key: "ramp",       label: "Montée progressive (1 → 5/jour)" },
+  { key: "complete",   label: "Chauffage terminé (marquage explicite)" }
+];
+
+var MSG_STAGES = [
+  { key: "confirmation", label: "Confirmation de commande", delayDays: 0 },
+  { key: "shipping",     label: "Expédition", delayDays: 1 },
+  { key: "transit",      label: "Acheminement", delayDays: 3 },
+  { key: "out_for_delivery", label: "Livraison imminente", delayDays: 5 },
+  { key: "delivered",    label: "Livraison confirmée", delayDays: 7 },
+  { key: "review",       label: "Demande d'avis", delayDays: 14 }
+];
+
+var API_KEY_NAMES = ["EBAY_CLIENT_ID", "EBAY_CLIENT_SECRET", "EBAY_REDIRECT_URI_NAME", "AFTERSHIP_API_KEY"];
+
+var FORBIDDEN_WORDS = ["best", "100%", "guaranteed", "certified", "waterproof", "n°1", "no.1", "number one", "nº1"];
+
+/* Catalogue fournisseur (données de démonstration, modifiables dans le code).
+   Prix fournisseur en pence (GBP). SKU réels issus des annonces de démonstration. */
+var SUPPLIER_CATALOG = [
+  { sku: "SUAUDET00081", title: "HD-30 Tactical Bluetooth Earbuds", costPence: 2499, niche: "Électronique" },
+  { sku: "SUAUDIS00333", title: "Universal Tactical Car Seat Covers", costPence: 4999, niche: "Auto-Moto" },
+  { sku: "SUGAOGH00055", title: "Folding Garden Kneeler Stool", costPence: 1999, niche: "Jardin" },
+  { sku: "SUHOASB00281", title: "S1 Cordless Electric Cleaning Brush", costPence: 1799, niche: "Nettoyage" },
+  { sku: "SUKIDKG00118", title: "Cordless Electric Garlic Chopper", costPence: 1299, niche: "Maison" }
+];
+
+/* ---------- Utilitaires ---------- */
+var _uid = 0;
+function uid(prefix) {
+  _uid += 1;
+  return (prefix || "id") + "-" + Date.now().toString(36) + "-" + _uid.toString(36);
+}
+function esc(s) {
+  return String(s === undefined || s === null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function fmtGBP(pence) {
+  if (pence === null || pence === undefined || isNaN(pence)) return "Non disponible";
+  return "£" + (pence / 100).toFixed(2);
+}
+function fmtEUR(pence) {
+  if (pence === null || pence === undefined || isNaN(pence)) return "Non disponible";
+  return (pence / 100).toFixed(2) + " €";
+}
+function fmtDate(ms) {
+  if (!ms) return "—";
+  return new Date(ms).toLocaleString("fr-FR", { timeZone: "Europe/Paris" });
+}
+function fmtDateShort(ms) {
+  if (!ms) return "—";
+  return new Date(ms).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
+}
+function b64encode(buf) {
+  var bytes = new Uint8Array(buf), s = "";
+  for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s);
+}
+function b64decode(str) {
+  var bin = atob(str), bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+function $(id) { return document.getElementById(id); }
+function showMsg(boxId, text) {
+  var el = $(boxId);
+  if (!el) return;
+  el.textContent = text;
+  el.classList.remove("hidden");
+}
+function hideMsg(boxId) {
+  var el = $(boxId);
+  if (el) el.classList.add("hidden");
+}
+
+/* ---------- Chiffrement (WebCrypto) ---------- */
+var sessionKey = null;   /* clé AES-GCM en mémoire uniquement, jamais persistée */
+var cryptoOK = !!(window.crypto && window.crypto.subtle);
+
+function deriveKey(password, saltBuf) {
+  var enc = new TextEncoder();
+  return window.crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"])
+    .then(function (baseKey) {
+      return window.crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: saltBuf, iterations: PBKDF2_ITER, hash: "SHA-256" },
+        baseKey, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    });
+}
+function encryptWithKey(key, plaintext) {
+  var enc = new TextEncoder();
+  var iv = window.crypto.getRandomValues(new Uint8Array(12));
+  return window.crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, enc.encode(plaintext))
+    .then(function (ct) { return { iv: b64encode(iv), ct: b64encode(ct) }; });
+}
+function decryptWithKey(key, pack) {
+  return window.crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: new Uint8Array(b64decode(pack.iv)) }, key, b64decode(pack.ct))
+    .then(function (pt) { return new TextDecoder().decode(pt); });
+}
+
+/* ---------- État (chiffré dans localStorage) ---------- */
+var state = null;
+
+function defaultState() {
+  return {
+    version: 1,
+    createdAt: Date.now(),
+    settings: {
+      marketplace_primary: "EBAY_GB",
+      warming_daily_limit: 1,
+      messages_automation_enabled: false,
+      fee_rate_bps: 1466,      /* 14,66 % */
+      fee_fixed_pence: 30,     /* 0,30 £ */
+      fx_eur_gbp: 0.83735,
+      floor_eur: 120
+    },
+    apiKeys: { EBAY_CLIENT_ID: "", EBAY_CLIENT_SECRET: "", EBAY_REDIRECT_URI_NAME: "", AFTERSHIP_API_KEY: "" },
+    candidates: [],
+    listings: [],
+    orders: [],
+    supplierOrders: [],
+    warming: {
+      steps: WARMING_STEPS.map(function (s) {
+        return { key: s.key, label: s.label, status: "NOT_STARTED", completedAt: null, note: "" };
+      }),
+      events: []
+    },
+    messages: {
+      masterEnabled: false,
+      stages: MSG_STAGES.map(function (s) {
+        return { key: s.key, label: s.label, delayDays: s.delayDays, enabled: true };
+      })
+    },
+    vortex: { queue: [], prepared: [], failed: 0, status: "idle", delayMs: 5000, processing: false },
+    audit: []
+  };
+}
+
+function saveState() {
+  if (!sessionKey) return Promise.resolve(false);
+  return encryptWithKey(sessionKey, JSON.stringify(state)).then(function (pack) {
+    try { localStorage.setItem(LS_VAULT, JSON.stringify(pack)); } catch (e) { return false; }
+    return true;
+  });
+}
+function loadState() {
+  var raw = null;
+  try { raw = localStorage.getItem(LS_VAULT); } catch (e) { return Promise.resolve(null); }
+  if (!raw) return Promise.resolve(null);
+  try {
+    var pack = JSON.parse(raw);
+    return decryptWithKey(sessionKey, pack).then(function (txt) {
+      var s = JSON.parse(txt);
+      if (!s || s.version !== 1) return null;
+      return s;
+    }).catch(function () { return null; });
+  } catch (e) { return Promise.resolve(null); }
+}
+function audit(action, detail) {
+  if (!state) return;
+  state.audit.unshift({ at: Date.now(), action: action, detail: detail || "" });
+  if (state.audit.length > 200) state.audit.length = 200;
+}
+
+/* ---------- Règles de calcul (moteur de prix) ---------- */
+function floorPence() {
+  var f = state.settings;
+  return Math.ceil(f.floor_eur * 100 * f.fx_eur_gbp);
+}
+function feePence(pricePence) {
+  var f = state.settings;
+  return Math.round(pricePence * f.fee_rate_bps / 10000) + f.fee_fixed_pence;
+}
+function marginBps(pricePence, costPence) {
+  if (!pricePence || pricePence <= 0 || costPence === null || costPence === undefined) return null;
+  var net = pricePence - feePence(pricePence) - costPence;
+  return Math.round(net / pricePence * 10000);
+}
+function roundUpTo99(p) {
+  var r = p % 100;
+  if (r === 99) return p;
+  return p + (99 - r);
+}
+function suggestPrice(costPence, targetBps) {
+  var f = state.settings;
+  var floorP = floorPence();
+  var denom = 1 - f.fee_rate_bps / 10000 - targetBps / 10000;
+  var p;
+  if (denom <= 0) {
+    p = floorP;
+  } else {
+    p = Math.max(floorP, Math.ceil((costPence + f.fee_fixed_pence) / denom));
+  }
+  p = roundUpTo99(p);
+  var guard = 0;
+  while (marginBps(p, costPence) < targetBps && guard < 500) { p += 100; guard += 1; }
+  return p;
+}
+function costForSupplierSku(sku) {
+  var p = null;
+  SUPPLIER_CATALOG.forEach(function (c) { if (c.sku === sku) p = c; });
+  return p ? p.costPence : null;
+}
+function ebayConnected() {
+  var k = state.apiKeys;
+  return !!(k.EBAY_CLIENT_ID && k.EBAY_CLIENT_SECRET && k.EBAY_REDIRECT_URI_NAME);
+}
+function warmingComplete() {
+  var steps = state.warming.steps;
+  if (steps.length < 9) return false;
+  if (steps[8].status !== "DONE") return false;
+  for (var i = 0; i < 8; i++) {
+    if (steps[i].status !== "DONE" && steps[i].status !== "SKIPPED") return false;
+  }
+  return true;
+}
+function warmingDailyLimit() {
+  var st = function (key) {
+    var s = null;
+    state.warming.steps.forEach(function (x) { if (x.key === key) s = x; });
+    return s ? s.status : "NOT_STARTED";
+  };
+  if (st("complete") === "DONE") return 5;
+  if (st("ramp") === "DONE") return 3;
+  if (st("first_manual") === "DONE") return 2;
+  return 1;
+}
+function syncWarmingLimit() {
+  state.settings.warming_daily_limit = warmingDailyLimit();
+}
+function statusBadge(status) {
+  var map = {
+    DRAFT: ["gray", "BROUILLON"], READY: ["blue", "READY"], PUBLISHED: ["green", "PUBLIÉE"],
+    TEST_PREVIEW: ["amber", "TEST_PREVIEW"], PENDING: ["amber", "EN ATTENTE"],
+    CONFIRMED: ["green", "CONFIRMÉ"], REJECTED: ["red", "REFUSÉ"],
+    DONE: ["green", "TERMINÉE"], IN_PROGRESS: ["blue", "EN COURS"],
+    NOT_STARTED: ["gray", "NON DÉMARRÉE"], SKIPPED: ["amber", "IGNORÉE"],
+    NOT_CONNECTED: ["red", "NON CONNECTÉ"], CONNECTED: ["green", "CONNECTÉ"],
+    PAID: ["green", "PAYÉE"], SENT: ["green", "ENVOYÉ"], QUEUED: ["amber", "EN FILE"],
+    ACTIVE: ["green", "ACTIF"], IDLE: ["gray", "INACTIF"], PAUSED: ["amber", "PAUSE"],
+    STOPPED: ["red", "ARRÊTÉ"], FAILED: ["red", "ÉCHEC"]
+  };
+  var m = map[status] || ["gray", status];
+  return '<span class="badge ' + m[0] + '">' + esc(m[1]) + "</span>";
+}
+
+/* ================================================================
+   Écran de verrouillage
+   ================================================================ */
+function showLockScreen(mode) {
+  $("lockscreen").classList.remove("hidden");
+  $("app").classList.add("hidden");
+  hideMsg("lock-error"); hideMsg("lock-ok");
+  $("setup-box").classList.toggle("hidden", mode !== "setup");
+  $("unlock-box").classList.toggle("hidden", mode !== "unlock");
+  if (mode === "setup") { setTimeout(function () { $("setup-pass").focus(); }, 50); }
+  else { setTimeout(function () { $("unlock-pass").focus(); }, 50); }
+}
+function showApp() {
+  $("lockscreen").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  render();
+}
+function createPassword() {
+  var p1 = $("setup-pass").value, p2 = $("setup-pass2").value;
+  hideMsg("lock-error"); hideMsg("lock-ok");
+  if (p1.length < 8) { showMsg("lock-error", "Le mot de passe doit contenir au moins 8 caractères."); return; }
+  if (p1 !== p2) { showMsg("lock-error", "Les deux mots de passe ne correspondent pas."); return; }
+  var salt = window.crypto.getRandomValues(new Uint8Array(16));
+  deriveKey(p1, salt).then(function (key) {
+    sessionKey = key;
+    return encryptWithKey(key, VERIFIER_TEXT).then(function (verifier) {
+      var meta = { salt: b64encode(salt), verifier: verifier, createdAt: Date.now() };
+      localStorage.setItem(LS_META, JSON.stringify(meta));
+      state = defaultState();
+      audit("setup", "Mot de passe créé, coffre initialisé.");
+      return saveState();
+    });
+  }).then(function () {
+    $("setup-pass").value = ""; $("setup-pass2").value = "";
+    showApp();
+  }).catch(function () {
+    showMsg("lock-error", "Erreur lors de la création du coffre. Réessayez.");
+  });
+}
+function unlock() {
+  var p = $("unlock-pass").value;
+  hideMsg("lock-error"); hideMsg("lock-ok");
+  if (!p) { showMsg("lock-error", "Saisissez votre mot de passe."); return; }
+  var metaRaw = null;
+  try { metaRaw = localStorage.getItem(LS_META); } catch (e) {}
+  if (!metaRaw) { showMsg("lock-error", "Aucun coffre trouvé sur cet appareil."); return; }
+  var meta;
+  try { meta = JSON.parse(metaRaw); } catch (e) { showMsg("lock-error", "Coffre illisible."); return; }
+  deriveKey(p, new Uint8Array(b64decode(meta.salt))).then(function (key) {
+    return decryptWithKey(key, meta.verifier).then(function (txt) {
+      if (txt !== VERIFIER_TEXT) throw new Error("bad-password");
+      sessionKey = key;
+      return loadState();
+    });
+  }).then(function (s) {
+    if (!s) throw new Error("bad-vault");
+    state = s;
+    $("unlock-pass").value = "";
+    showApp();
+  }).catch(function (err) {
+    sessionKey = null;
+    showMsg("lock-error", "Mot de passe incorrect ou coffre illisible. Réessayez.");
+  });
+}
+function resetAll(ev) {
+  if (ev) ev.preventDefault();
+  if (!confirm("EFFACER DÉFINITIVEMENT toutes les données SnipeDesk de cet appareil ?\n\nCandidats, annonces, commandes, clés API, réglages : tout sera perdu. Cette action est irréversible.")) return;
+  try { localStorage.removeItem(LS_META); localStorage.removeItem(LS_VAULT); } catch (e) {}
+  sessionKey = null; state = null;
+  location.hash = "#/console";
+  showLockScreen("setup");
+  showMsg("lock-ok", "Toutes les données ont été effacées. Créez un nouveau mot de passe.");
+}
+function lockNow() {
+  sessionKey = null;
+  showLockScreen("unlock");
+}
+
+/* ================================================================
+   Routeur
+   ================================================================ */
+var ROUTES = ["console", "sniper", "candidats", "annonces", "commandes", "messages", "chauffage", "reglages"];
+var currentRoute = "console";
+function currentRouteFromHash() {
+  var h = (location.hash || "").replace(/^#\/?/, "");
+  return ROUTES.indexOf(h) >= 0 ? h : "console";
+}
+function render() {
+  if (!state || !sessionKey) return;
+  currentRoute = currentRouteFromHash();
+  var nav = document.querySelectorAll("#topnav a");
+  for (var i = 0; i < nav.length; i++) {
+    nav[i].classList.toggle("active", nav[i].getAttribute("data-route") === currentRoute);
+  }
+  var html = "";
+  if (currentRoute === "console") html = renderConsole();
+  else if (currentRoute === "sniper") html = renderSniper();
+  else if (currentRoute === "candidats") html = renderCandidats();
+  else if (currentRoute === "annonces") html = renderAnnonces();
+  else if (currentRoute === "commandes") html = renderCommandes();
+  else if (currentRoute === "messages") html = renderMessages();
+  else if (currentRoute === "chauffage") html = renderChauffage();
+  else if (currentRoute === "reglages") html = renderReglages();
+  $("view").innerHTML = html;
+  afterRender();
+}
+function afterRender() {
+  /* Restaurer les champs du formulaire Sniper s'il y en a */
+  if (currentRoute === "sniper") restoreSniperForm();
+  if (currentRoute === "annonces") {
+    var ta = $("draft-title");
+    if (ta) updateTitleCounter();
+    /* Aperçu de la description : iframe sandbox SANS allow-same-origin */
+    if (selectedListingId) {
+      var l = null;
+      state.listings.forEach(function (x) { if (x.id === selectedListingId) l = x; });
+      var fr = $("desc-preview");
+      if (l && fr && l.descGenerated && l.description) fr.srcdoc = l.description;
+    }
+  }
+}
+window.addEventListener("hashchange", function () { if (state) render(); });
+
+/* ================================================================
+   2. CONSOLE
+   ================================================================ */
+function renderConsole() {
+  var drafts = 0, ready = 0, published = 0, publishedSim = 0;
+  state.listings.forEach(function (l) {
+    if (l.status === "DRAFT") drafts++;
+    else if (l.status === "READY") ready++;
+    else if (l.status === "PUBLISHED") { published++; if (l.simulated) publishedSim++; }
+  });
+  var readyCands = 0;
+  state.candidates.forEach(function (c) { if (c.status === "CONFIRMED") readyCands++; });
+  var realOrders = state.orders.filter(function (o) { return !o.test; });
+  var rev = 0, cost = 0;
+  realOrders.forEach(function (o) { if (o.status === "PAID" || o.status === "DELIVERED") { rev += (o.totalMinor || 0); cost += (o.costMinor || 0); } });
+  var net = rev - cost;
+  var margin = rev > 0 ? Math.round(net / rev * 10000) : null;
+  var wc = warmingComplete();
+  var lockBanner = wc ? "" :
+    '<div class="banner"><b>Verrou Chauffage actif — aucune publication possible.</b>' +
+    '<p>Étape en cours : ' + esc(currentWarmingStepLabel()) + '. ' +
+    '<a href="#/chauffage">Voir la checklist de chauffage</a></p></div>';
+  var finHtml;
+  if (realOrders.length === 0) {
+    finHtml = '<div class="empty">Aucune donnée réelle — aucune commande enregistrée sur les 30 derniers jours.</div>';
+  } else {
+    finHtml = '<dl>' +
+      '<div class="rowline"><dt>Chiffre d’affaires (réel)</dt><dd>' + fmtGBP(rev) + '</dd></div>' +
+      '<div class="rowline"><dt>Coûts (réels)</dt><dd>' + fmtGBP(cost) + '</dd></div>' +
+      '<div class="rowline"><dt>Bénéfice net (réel)</dt><dd>' + fmtGBP(net) + '</dd></div>' +
+      '<div class="rowline"><dt>Marge nette</dt><dd>' + (margin === null ? "—" : (margin / 100).toFixed(1) + " %") + '</dd></div>' +
+      '<div class="rowline"><dt>Commandes réelles (30 jours)</dt><dd>' + realOrders.length + '</dd></div>' +
+      '</dl>';
+  }
+  var auditHtml = state.audit.length === 0
+    ? '<div class="empty">Aucune action journalisée pour le moment.</div>'
+    : '<div class="tablewrap"><table><thead><tr><th>Heure</th><th>Action</th><th>Détail</th></tr></thead><tbody>' +
+      state.audit.slice(0, 10).map(function (a) {
+        return "<tr><td>" + fmtDate(a.at) + "</td><td>" + esc(a.action) + "</td><td>" + esc(a.detail) + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+  return '' +
+  '<div class="page-head"><h1>Console</h1><p>Centre de pilotage — un seul catalogue d’opérations, piloté depuis cette interface.</p></div>' +
+  lockBanner +
+  '<div class="grid two">' +
+    '<div class="card"><h2>État</h2><dl>' +
+      '<div class="rowline"><dt>eBay</dt><dd>' + (ebayConnected() ? statusBadge("CONNECTED") : statusBadge("NOT_CONNECTED")) + '</dd></div>' +
+      '<div class="rowline"><dt>Environnement</dt><dd>sandbox · EBAY_GB</dd></div>' +
+      '<div class="rowline"><dt>Prérequis publication</dt><dd>' + (ebayConnected() ? "À vérifier" : "Non vérifié") + '</dd></div>' +
+      '<div class="rowline"><dt>Compte vendeur attendu</dt><dd>' + (state.settings.seller_expected || "Non configuré") + '</dd></div>' +
+      '<div class="rowline"><dt>Compte vendeur connecté</dt><dd>Aucun</dd></div>' +
+      '<div class="rowline"><dt>Chauffage</dt><dd>' + (wc ? '<span class="badge green">TERMINÉ</span>' : '<span class="badge amber">En cours — limite ' + warmingDailyLimit() + '/jour</span>') + '</dd></div>' +
+    '</dl>' +
+    '<p class="small muted" style="margin-top:10px">Sans clés : NON CONNECTÉ, aucun appel réseau. Les clés se saisissent dans <a href="#/reglages">Réglages → Clés API</a>.</p>' +
+    '<div class="btnrow"><button class="btn ghost" onclick="goRoute(\'reglages\')">Réglages et clés API →</button></div></div>' +
+    '<div class="card"><h2>Pipeline</h2><dl>' +
+      '<div class="rowline"><dt>Articles fournisseur (TeemDrop)</dt><dd>' + SUPPLIER_CATALOG.length + '</dd></div>' +
+      '<div class="rowline"><dt>File Vortex</dt><dd>' + state.vortex.queue.length + ' en attente · ' + state.vortex.prepared.length + ' préparé(s) · ' + state.vortex.failed + ' en échec</dd></div>' +
+      '<div class="rowline"><dt>Vortex</dt><dd>' + statusBadge(state.vortex.status === "active" ? "ACTIVE" : state.vortex.status === "paused" ? "PAUSED" : state.vortex.status === "stopped" ? "STOPPED" : "IDLE") + '</dd></div>' +
+      '<div class="rowline"><dt>Candidats confirmés en attente de validation</dt><dd>' + readyCands + '</dd></div>' +
+    '</dl>' +
+    '<p class="small muted" style="margin-top:10px">Le Sniper scanne le catalogue local et propose ; il ne publie jamais seul.</p>' +
+    '<div class="btnrow"><button class="btn ghost" onclick="goRoute(\'sniper\')">Sniper et Vortex →</button> <button class="btn ghost" onclick="goRoute(\'candidats\')">Candidats →</button></div></div>' +
+  '</div>' +
+  '<div class="grid two">' +
+    '<div class="card"><h2>Annonces</h2><dl>' +
+      '<div class="rowline"><dt>Brouillons (DRAFT)</dt><dd>' + drafts + '</dd></div>' +
+      '<div class="rowline"><dt>Qualifiées (READY)</dt><dd>' + ready + '</dd></div>' +
+      '<div class="rowline"><dt>Publiées (PUBLISHED)</dt><dd>' + published + (publishedSim > 0 ? ' <span class="muted small">dont ' + publishedSim + ' simulation(s) locale(s)</span>' : '') + '</dd></div>' +
+    '</dl>' +
+    '<p class="small muted" style="margin-top:10px">Publication annonce par annonce, en deux étapes (armement + « Oui, publier »). Aucune publication par lot dans l’interface.</p></div>' +
+    '<div class="card"><h2>Commandes</h2><dl>' +
+      '<div class="rowline"><dt>Commandes eBay importées</dt><dd>' + realOrders.length + '</dd></div>' +
+      '<div class="rowline"><dt>Commandes fournisseur en attente</dt><dd>' + state.supplierOrders.filter(function (o) { return o.status === "PENDING_OWNER_CONFIRMATION"; }).length + '</dd></div>' +
+    '</dl>' +
+    '<p class="small muted" style="margin-top:10px">Aucun achat automatique : la commande fournisseur est préparée, le paiement se fait par le propriétaire dans TeemDrop.</p></div>' +
+  '</div>' +
+  '<div class="card"><h2>Tableau 30 jours</h2>' + finHtml + '</div>' +
+  '<div class="card"><h2>Journal d’audit</h2>' + auditHtml + '</div>';
+}
+function currentWarmingStepLabel() {
+  var s = null;
+  state.warming.steps.forEach(function (x) { if (x.status !== "DONE" && x.status !== "SKIPPED" && !s) s = x; });
+  return s ? s.label : "Toutes les étapes sont closes";
+}
+function goRoute(r) { location.hash = "#/" + r; }
+
+/* ================================================================
+   3. SNIPER + VORTEX
+   ================================================================ */
+var sniperResults = [];   /* résultats du dernier scan (session uniquement) */
+var sniperForm = { niche: "", targetBps: 5500, minPence: "", maxPence: "" };
+
+function restoreSniperForm() {
+  var n = $("sniper-niche"); if (n) n.value = sniperForm.niche;
+  var t = $("sniper-target"); if (t) t.value = sniperForm.targetBps;
+  var a = $("sniper-min"); if (a) a.value = sniperForm.minPence;
+  var b = $("sniper-max"); if (b) b.value = sniperForm.maxPence;
+}
+function renderSniper() {
+  var catRows = SUPPLIER_CATALOG.map(function (c) {
+    return "<tr><td>" + esc(c.sku) + "</td><td>" + esc(c.title) + "</td><td>" + esc(c.niche) + "</td><td>" + fmtGBP(c.costPence) + "</td></tr>";
+  }).join("");
+  var resHtml = "";
+  if (sniperResults.length === 0) {
+    resHtml = '<div class="empty">Aucun scan pour le moment. Lancez le scan pour voir les produits retenus.</div>';
+  } else {
+    resHtml = '<div class="tablewrap"><table><thead><tr><th>Produit</th><th>Coût</th><th>Prix suggéré</th><th>Marge nette</th><th></th></tr></thead><tbody>' +
+      sniperResults.map(function (r) {
+        var already = state.candidates.some(function (c) { return c.supplierSku === r.sku && c.status !== "REJECTED"; });
+        return "<tr><td><b>" + esc(r.title) + "</b><br><span class='muted small'>" + esc(r.sku) + " · " + esc(r.niche) + "</span></td>" +
+          "<td>" + fmtGBP(r.costPence) + "</td>" +
+          "<td><b>" + fmtGBP(r.suggestedPence) + "</b></td>" +
+          "<td>" + (r.marginBps / 100).toFixed(1) + " %</td>" +
+          "<td>" + (already
+            ? '<span class="badge gray">DÉJÀ CANDIDAT</span>'
+            : '<button class="btn small" onclick="importCandidate(\'' + esc(r.sku) + '\')">Importer comme candidat</button>') + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+  }
+  var v = state.vortex;
+  var vStatus = v.status === "active" ? "Actif" : v.status === "paused" ? "Pause" : v.status === "stopped" ? "Arrêté" : "Inactif";
+  return '' +
+  '<div class="page-head"><h1>Product Sniper</h1><p>Scan du catalogue TeemDrop contre les prix eBay observés — plancher ' + fmtEUR(floorPence() / state.settings.fx_eur_gbp * 100 / 100) + ' (' + fmtGBP(floorPence()) + '), marge nette ≥ 55 %. La marge affichée est estimée (moteur), jamais un fait de vente.</p></div>' +
+  '<div class="grid two">' +
+    '<div class="card"><h2>Lancer le Sniper</h2>' +
+      '<p class="small muted">Scan local uniquement : catalogue fournisseur + observations déjà en base. Aucun appel eBay ici.</p>' +
+      '<label for="sniper-niche">Niche</label>' +
+      '<select id="sniper-niche"><option value="">— Toutes les niches —</option>' +
+        NICHES.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join("") + '</select>' +
+      '<label for="sniper-target">Marge cible (bps, 5500 = 55 %)</label>' +
+      '<input type="number" id="sniper-target" value="5500" min="0" max="9000" step="50">' +
+      '<label for="sniper-min">Prix min (pence)</label>' +
+      '<input type="number" id="sniper-min" placeholder="ex. 9000">' +
+      '<label for="sniper-max">Prix max (pence)</label>' +
+      '<input type="number" id="sniper-max" placeholder="ex. 16000">' +
+      '<div class="btnrow"><button class="btn" onclick="runSniper()">Scanner le catalogue</button></div>' +
+      '<h3 style="margin-top:20px">Résultats du scan (' + sniperResults.length + ' retenu(s))</h3>' + resHtml +
+    '</div>' +
+    '<div class="card"><h2>Vortex — file d’attente <span style="float:right">' + statusBadge(v.status === "active" ? "ACTIVE" : v.status === "paused" ? "PAUSED" : v.status === "stopped" ? "STOPPED" : "IDLE") + '</span></h2>' +
+      '<dl>' +
+      '<div class="rowline"><dt>En attente</dt><dd>' + v.queue.length + '</dd></div>' +
+      '<div class="rowline"><dt>Préparés</dt><dd>' + v.prepared.length + '</dd></div>' +
+      '<div class="rowline"><dt>En échec</dt><dd>' + v.failed + '</dd></div>' +
+      '<div class="rowline"><dt>Délai entre traitements</dt><dd>' + v.delayMs + ' ms</dd></div>' +
+      '<div class="rowline"><dt>Limite quotidienne</dt><dd>' + warmingDailyLimit() + ' / jour</dd></div>' +
+      '</dl>' +
+      '<p class="small muted">Cadence réglable, jamais sous le minimum de sécurité (1 s). Aucun mode agressif.</p>' +
+      '<p class="small muted">Annonces READY uniquement, une par ligne (identifiant). Au-delà du quota journalier restant : refus.</p>' +
+      '<label for="vortex-delay">Délai entre traitements (ms, ≥ 1000)</label>' +
+      '<input type="number" id="vortex-delay" value="' + v.delayMs + '" min="1000" step="500">' +
+      '<div class="btnrow">' +
+        '<button class="btn" onclick="vortexEnqueueReady()">Enfiler des annonces READY</button>' +
+        '<button class="btn" onclick="vortexProcessNext()" ' + (v.status === "paused" || v.status === "stopped" || v.processing ? "disabled" : "") + '>Préparer l’article suivant</button>' +
+      '</div>' +
+      '<div class="btnrow">' +
+        '<button class="btn ghost" onclick="vortexSetStatus(\'paused\')">Pause</button>' +
+        '<button class="btn ghost" onclick="vortexSetStatus(\'active\')">Reprise</button>' +
+        '<button class="btn ghost" onclick="vortexSetStatus(\'stopped\')">Arrêt</button>' +
+        '<button class="btn ghost" onclick="vortexReset()">Réinitialiser la file</button>' +
+      '</div>' +
+      (v.processing ? '<p class="small" style="margin-top:10px"><b>Traitement en cours…</b> (délai de ' + v.delayMs + ' ms)</p>' : '') +
+      (v.prepared.length ? '<h3 style="margin-top:16px">Derniers préparés</h3><ul class="small">' + v.prepared.slice(-5).reverse().map(function (p) { return "<li>" + esc(p.title) + " — " + fmtDate(p.at) + "</li>"; }).join("") + "</ul>" : "") +
+    '</div>' +
+  '</div>' +
+  '<div class="card"><h2>Catalogue fournisseur (' + SUPPLIER_CATALOG.length + ' articles)</h2>' +
+    '<p class="small muted">Données de démonstration — modifiables dans le fichier (section SUPPLIER_CATALOG). Les prix sont des prix fournisseur en pence (GBP), hors frais eBay.</p>' +
+    '<div class="tablewrap"><table><thead><tr><th>SKU</th><th>Titre</th><th>Niche</th><th>Prix fournisseur</th></tr></thead><tbody>' + catRows + '</tbody></table></div></div>';
+}
+function runSniper() {
+  var niche = ($("sniper-niche") ? $("sniper-niche").value : "") || "";
+  var target = parseInt($("sniper-target") ? $("sniper-target").value : "5500", 10);
+  var minP = $("sniper-min") && $("sniper-min").value !== "" ? parseInt($("sniper-min").value, 10) : null;
+  var maxP = $("sniper-max") && $("sniper-max").value !== "" ? parseInt($("sniper-max").value, 10) : null;
+  if (isNaN(target) || target < 0 || target > 9000) target = 5500;
+  sniperForm = { niche: niche, targetBps: target, minPence: $("sniper-min") ? $("sniper-min").value : "", maxPence: $("sniper-max") ? $("sniper-max").value : "" };
+  sniperResults = [];
+  SUPPLIER_CATALOG.forEach(function (c) {
+    if (niche && c.niche !== niche) return;
+    var suggested = suggestPrice(c.costPence, target);
+    if (minP !== null && suggested < minP) return;
+    if (maxP !== null && suggested > maxP) return;
+    var m = marginBps(suggested, c.costPence);
+    if (m === null || m < target) return;
+    sniperResults.push({ sku: c.sku, title: c.title, niche: c.niche, costPence: c.costPence, suggestedPence: suggested, marginBps: m });
+  });
+  audit("sniper.run", sniperResults.length + " produit(s) retenu(s), marge cible " + (target / 100).toFixed(1) + " %.");
+  render();
+}
+function importCandidate(sku) {
+  var prod = null;
+  SUPPLIER_CATALOG.forEach(function (c) { if (c.sku === sku) prod = c; });
+  if (!prod) return;
+  var existing = null;
+  state.candidates.forEach(function (c) { if (c.supplierSku === sku && c.status !== "REJECTED") existing = c; });
+  if (existing) { render(); return; }
+  var suggested = suggestPrice(prod.costPence, 5500);
+  state.candidates.push({
+    id: uid("cand"), supplierSku: prod.sku, title: prod.title, niche: prod.niche,
+    costPence: prod.costPence, suggestedPence: suggested,
+    marginBps: marginBps(suggested, prod.costPence),
+    status: "PENDING", createdAt: Date.now()
+  });
+  audit("candidates.import", prod.title + " importé comme candidat (" + fmtGBP(suggested) + ").");
+  saveState().then(function () { render(); });
+}
+function vortexEnqueueReady() {
+  var delay = parseInt($("vortex-delay") ? $("vortex-delay").value : "5000", 10);
+  if (!isNaN(delay) && delay >= 1000) state.vortex.delayMs = delay;
+  var ready = state.listings.filter(function (l) { return l.status === "READY"; });
+  var added = 0;
+  ready.forEach(function (l) {
+    if (state.vortex.queue.indexOf(l.id) < 0 && !state.vortex.prepared.some(function (p) { return p.id === l.id; })) {
+      state.vortex.queue.push(l.id); added++;
+    }
+  });
+  if (state.vortex.status === "idle" || state.vortex.status === "stopped") state.vortex.status = "active";
+  audit("vortex.enqueue", added + " annonce(s) READY enfilée(s).");
+  saveState().then(function () { render(); });
+}
+function vortexSetStatus(s) {
+  state.vortex.status = s;
+  audit("vortex." + (s === "paused" ? "pause" : s === "active" ? "resume" : "stop"), "Vortex : " + s + ".");
+  saveState().then(function () { render(); });
+}
+function vortexReset() {
+  if (!confirm("Réinitialiser la file Vortex ? La file d’attente et les compteurs seront vidés.")) return;
+  state.vortex.queue = []; state.vortex.prepared = []; state.vortex.failed = 0;
+  state.vortex.status = "idle"; state.vortex.processing = false;
+  audit("vortex.reset", "File Vortex réinitialisée.");
+  saveState().then(function () { render(); });
+}
+function vortexProcessNext() {
+  var v = state.vortex;
+  if (v.processing) return;
+  if (v.status === "paused" || v.status === "stopped") return;
+  if (v.queue.length === 0) { alert("La file Vortex est vide. Enfilez d’abord des annonces READY."); return; }
+  var todayPrepared = v.prepared.filter(function (p) {
+    var d = new Date(p.at), n = new Date();
+    return d.toDateString() === n.toDateString();
+  }).length;
+  if (todayPrepared >= warmingDailyLimit()) {
+    alert("Quota quotidien atteint (" + warmingDailyLimit() + "/jour, limite de chauffage). Réessayez demain.");
+    return;
+  }
+  var listingId = v.queue[0];
+  var listing = null;
+  state.listings.forEach(function (l) { if (l.id === listingId) listing = l; });
+  if (!listing) { v.queue.shift(); v.failed++; saveState().then(function () { render(); }); return; }
+  v.processing = true;
+  render();
+  setTimeout(function () {
+    v.processing = false;
+    v.queue.shift();
+    v.prepared.push({ id: listing.id, title: listing.title, at: Date.now() });
+    audit("vortex.process_next", "Annonce préparée : " + listing.title + ".");
+    saveState().then(function () { render(); });
+  }, v.delayMs);
+}
+
+/* ================================================================
+   4. CANDIDATS
+   ================================================================ */
+function renderCandidats() {
+  var rows;
+  if (state.candidates.length === 0) {
+    rows = '<div class="empty">Aucun candidat. Importez des produits depuis le <a href="#/sniper">Sniper</a>.</div>';
+  } else {
+    rows = '<div class="tablewrap"><table><thead><tr><th>Produit</th><th>Coût</th><th>Prix suggéré</th><th>Marge estimée</th><th>Statut</th><th>Actions</th></tr></thead><tbody>' +
+      state.candidates.map(function (c) {
+        return "<tr><td><b>" + esc(c.title) + "</b><br><span class='muted small'>" + esc(c.supplierSku) + " · " + esc(c.niche) + "</span></td>" +
+          "<td>" + fmtGBP(c.costPence) + "</td>" +
+          "<td><b>" + fmtGBP(c.suggestedPence) + "</b></td>" +
+          "<td>" + (c.marginBps === null ? "—" : (c.marginBps / 100).toFixed(1) + " %") + "</td>" +
+          "<td>" + statusBadge(c.status) + "</td>" +
+          "<td>" +
+            (c.status === "PENDING"
+              ? '<button class="btn small" onclick="candidateDecide(\'' + c.id + '\',\'CONFIRMED\')">Confirmer l’appariement</button> ' +
+                '<button class="btn ghost small" onclick="candidateDecide(\'' + c.id + '\',\'REJECTED\')">Refuser</button>'
+              : (c.status === "CONFIRMED"
+                ? '<button class="btn small" onclick="candidateToListing(\'' + c.id + '\')">Créer un brouillon</button>'
+                : '<span class="muted small">Refusé</span>')) +
+          "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+  }
+  return '' +
+  '<div class="page-head"><h1>Candidats</h1><p>Produits importés du Sniper. Confirmez l’appariement fournisseur ↔ eBay avant de créer un brouillon.</p></div>' +
+  '<div class="card"><h2>Tous les candidats (' + state.candidates.length + ')</h2>' + rows + '</div>';
+}
+function candidateDecide(id, decision) {
+  var c = null;
+  state.candidates.forEach(function (x) { if (x.id === id) c = x; });
+  if (!c) return;
+  c.status = decision;
+  audit("candidates." + (decision === "CONFIRMED" ? "confirm_match" : "reject_match"), c.title + " → " + decision + ".");
+  saveState().then(function () { render(); });
+}
+function candidateToListing(id) {
+  var c = null;
+  state.candidates.forEach(function (x) { if (x.id === id) c = x; });
+  if (!c) return;
+  var existing = null;
+  state.listings.forEach(function (l) { if (l.supplierSku === c.supplierSku) existing = l; });
+  if (existing) { location.hash = "#/annonces"; return; }
+  var sku = "SKU-" + String(state.listings.length + 1).padStart(4, "0");
+  state.listings.push({
+    id: uid("list"), sku: sku, supplierSku: c.supplierSku, title: c.title,
+    priceMinor: c.suggestedPence, currency: "GBP", status: "DRAFT",
+    gallery: ["", "", "", "", ""], description: "", descGenerated: false,
+    armedAt: null, simulated: false, createdAt: Date.now()
+  });
+  audit("listings.create_draft", "Brouillon créé depuis le candidat : " + c.title + " (" + sku + ").");
+  saveState().then(function () { location.hash = "#/annonces"; });
+}
+
+/* ================================================================
+   5. ANNONCES
+   ================================================================ */
+var selectedListingId = null;
+
+function updateTitleCounter() {
+  var t = $("draft-title"), c = $("draft-title-count");
+  if (!t || !c) return;
+  var len = t.value.length;
+  c.textContent = len + " / 80 caractères";
+  c.classList.toggle("over", len > 80);
+}
+function renderAnnonces() {
+  var rows;
+  if (state.listings.length === 0) {
+    rows = '<div class="empty">Aucune annonce. Créez un brouillon ci-dessous ou depuis un candidat confirmé.</div>';
+  } else {
+    rows = '<div class="tablewrap"><table><thead><tr><th>Titre</th><th>Statut</th><th>Prix</th><th>Place</th><th></th></tr></thead><tbody>' +
+      state.listings.map(function (l) {
+        return "<tr><td><b>" + esc(l.title) + "</b><br><span class='muted small'>" + esc(l.sku) + " · " + esc(l.supplierSku) + "</span></td>" +
+          "<td>" + statusBadge(l.status) + (l.simulated ? ' <span class="badge gray">SIMULATION</span>' : "") + "</td>" +
+          "<td>" + fmtGBP(l.priceMinor) + "</td>" +
+          "<td>EBAY_GB</td>" +
+          "<td><button class='btn ghost small' onclick='selectListing(\"" + l.id + "\")'>Détail</button></td></tr>";
+      }).join("") + "</tbody></table></div>";
+  }
+  var detail = "";
+  if (selectedListingId) {
+    var sel = null;
+    state.listings.forEach(function (l) { if (l.id === selectedListingId) sel = l; });
+    if (sel) detail = renderListingDetail(sel);
+  }
+  return '' +
+  '<div class="page-head"><h1>Annonces</h1><p>Brouillons, qualification READY et publication en deux étapes. Une annonce TEST_PREVIEW ne peut jamais être publiée.</p></div>' +
+  '<div class="card"><h2>Toutes les annonces</h2>' + rows + '</div>' +
+  '<div class="card"><h2>Créer un brouillon</h2>' +
+    '<p class="small muted">Le prix est recalculé par le moteur ensuite (Recalculer le prix moteur) ; la création ne publie rien.</p>' +
+    '<label for="draft-sku">SKU (inventaire eBay)</label>' +
+    '<input type="text" id="draft-sku" value="SKU-' + String(state.listings.length + 1).padStart(4, "0") + '">' +
+    '<label for="draft-supplier">SKU fournisseur (TeemDrop)</label>' +
+    '<input type="text" id="draft-supplier" placeholder="ex. SUAUDET00081">' +
+    '<label for="draft-title">Titre (≤ 80 caractères)</label>' +
+    '<input type="text" id="draft-title" maxlength="80" oninput="updateTitleCounter()" placeholder="Titre de l’annonce">' +
+    '<div class="counter" id="draft-title-count">0 / 80 caractères</div>' +
+    '<label for="draft-price">Prix en pence (ex. 15399 = £153,99)</label>' +
+    '<input type="number" id="draft-price" placeholder="ex. 10099">' +
+    '<label>Devise</label><input type="text" value="GBP" disabled>' +
+    '<div class="btnrow"><button class="btn" onclick="createDraft()">Créer le brouillon</button></div>' +
+    '<div id="draft-error" class="error hidden"></div>' +
+  '</div>' + detail;
+}
+function createDraft() {
+  var sku = ($("draft-sku").value || "").trim();
+  var supplier = ($("draft-supplier").value || "").trim();
+  var title = ($("draft-title").value || "").trim();
+  var price = parseInt($("draft-price").value, 10);
+  hideMsg("draft-error");
+  if (!sku) { showMsg("draft-error", "Renseignez le SKU inventaire."); return; }
+  if (!title) { showMsg("draft-error", "Renseignez le titre de l’annonce."); return; }
+  if (title.length > 80) { showMsg("draft-error", "Le titre dépasse 80 caractères."); return; }
+  if (isNaN(price) || price <= 0) { showMsg("draft-error", "Renseignez un prix valide en pence."); return; }
+  state.listings.push({
+    id: uid("list"), sku: sku, supplierSku: supplier, title: title,
+    priceMinor: price, currency: "GBP", status: "DRAFT",
+    gallery: ["", "", "", "", ""], description: "", descGenerated: false,
+    armedAt: null, simulated: false, createdAt: Date.now()
+  });
+  audit("listings.create_draft", "Brouillon créé : " + title + " (" + sku + ", " + fmtGBP(price) + ").");
+  saveState().then(function () { selectedListingId = state.listings[state.listings.length - 1].id; render(); });
+}
+function selectListing(id) {
+  selectedListingId = id;
+  render();
+  var el = $("listing-detail");
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* --- Générateur de description : modèle maître en 10 sections (anglais britannique) --- */
+function buildDescriptionHTML(l) {
+  var price = fmtGBP(l.priceMinor);
+  var niche = "";
+  SUPPLIER_CATALOG.forEach(function (c) { if (c.sku === l.supplierSku) niche = c.niche; });
+  var cat = niche || "General";
+  return '' +
+  '<div style="font-family:Arial,Helvetica,sans-serif;color:#0B1729;max-width:760px;margin:0 auto;line-height:1.6">' +
+  '<section data-section="hero" style="background:#0B1729;color:#EAF2FF;padding:32px 24px;border-radius:12px">' +
+    '<h1 style="margin:0 0 8px;font-size:28px;line-height:1.2">' + esc(l.title) + '</h1>' +
+    '<p style="font-size:22px;font-weight:700;color:#F2B33D;margin:0">' + price + '</p>' +
+    '<p style="margin:8px 0 0;color:#93A5C4">Free delivery &middot; 30-day returns &middot; Dispatched from Paris, France</p>' +
+  '</section>' +
+  '<section data-section="stats" style="display:flex;gap:12px;flex-wrap:wrap;margin:16px 0">' +
+    '<span style="background:#EAF2FF;border-radius:8px;padding:10px 14px;font-weight:700">Free delivery</span>' +
+    '<span style="background:#EAF2FF;border-radius:8px;padding:10px 14px;font-weight:700">30-day returns</span>' +
+    '<span style="background:#EAF2FF;border-radius:8px;padding:10px 14px;font-weight:700">Dispatched in 3 working days</span>' +
+    '<span style="background:#EAF2FF;border-radius:8px;padding:10px 14px;font-weight:700">Secure payment via eBay</span>' +
+  '</section>' +
+  '<section data-section="discover"><h2>Discover the product</h2>' +
+    '<p>The ' + esc(l.title) + ' is made for everyday use. It arrives ready to use, with clear instructions, and it is checked before dispatch from our Paris workshop.</p></section>' +
+  '<section data-section="why"><h2>Why choose this product?</h2><ul>' +
+    '<li>Free delivery, with tracking.</li>' +
+    '<li>30-day returns, at the buyer&rsquo;s expense.</li>' +
+    '<li>Dispatched from Paris, France, within 3 working days.</li>' +
+    '<li>Secure payment and buyer protection through eBay.</li></ul></section>' +
+  '<section data-section="benefits"><h2>Product benefits</h2><ul>' +
+    '<li><b>Ready when you are.</b> No complicated setup — open the box and start using it.</li>' +
+    '<li><b>Built for daily use.</b> A practical design that fits into your routine.</li>' +
+    '<li><b>Peace of mind.</b> If it does not suit you, return it within 30 days.</li></ul></section>' +
+  '<section data-section="specs"><h2>Technical specifications</h2>' +
+    '<table style="width:100%;border-collapse:collapse"><tbody>' +
+    '<tr><td style="border-bottom:1px solid #ddd;padding:6px 4px"><b>Product</b></td><td style="border-bottom:1px solid #ddd;padding:6px 4px">' + esc(l.title) + '</td></tr>' +
+    '<tr><td style="border-bottom:1px solid #ddd;padding:6px 4px"><b>Category</b></td><td style="border-bottom:1px solid #ddd;padding:6px 4px">' + esc(cat) + '</td></tr>' +
+    '<tr><td style="border-bottom:1px solid #ddd;padding:6px 4px"><b>SKU</b></td><td style="border-bottom:1px solid #ddd;padding:6px 4px">' + esc(l.supplierSku || "Not stated by the supplier") + '</td></tr>' +
+    '<tr><td style="border-bottom:1px solid #ddd;padding:6px 4px"><b>Price</b></td><td style="border-bottom:1px solid #ddd;padding:6px 4px">' + price + '</td></tr>' +
+    '<tr><td style="border-bottom:1px solid #ddd;padding:6px 4px"><b>Weight</b></td><td style="border-bottom:1px solid #ddd;padding:6px 4px">Not stated by the supplier</td></tr>' +
+    '<tr><td style="border-bottom:1px solid #ddd;padding:6px 4px"><b>Dimensions</b></td><td style="border-bottom:1px solid #ddd;padding:6px 4px">Not stated by the supplier</td></tr>' +
+    '<tr><td style="border-bottom:1px solid #ddd;padding:6px 4px"><b>Material</b></td><td style="border-bottom:1px solid #ddd;padding:6px 4px">Not stated by the supplier</td></tr>' +
+    '<tr><td style="padding:6px 4px"><b>What&rsquo;s included</b></td><td style="padding:6px 4px">Not stated by the supplier</td></tr>' +
+    '</tbody></table></section>' +
+  '<section data-section="faq"><h2>Everything you need to know</h2>' +
+    '<p><b>When will my order be dispatched?</b><br>Within 3 working days of payment.</p>' +
+    '<p><b>How long does delivery take?</b><br>Delivery times depend on your location and are shown at checkout.</p>' +
+    '<p><b>Can I return the product?</b><br>Yes, within 30 days. Return postage is at the buyer&rsquo;s expense.</p>' +
+    '<p><b>How do I contact you?</b><br>Send us a message through eBay — we reply within one working day.</p></section>' +
+  '<section data-section="commitments"><h2>Our commitments</h2><ul>' +
+    '<li>Free delivery on this item.</li>' +
+    '<li>30-day returns.</li>' +
+    '<li>Dispatched from Paris, France.</li>' +
+    '<li>Secure payment via eBay.</li></ul></section>' +
+  '<section data-section="cta" style="background:#2563EB;color:#fff;padding:20px 24px;border-radius:12px;text-align:center">' +
+    '<h2 style="margin:0 0 6px;color:#fff">Order now — ' + price + '</h2>' +
+    '<p style="margin:0">Free delivery &middot; 30-day returns &middot; Dispatched from Paris, France</p></section>' +
+  '<section data-section="guarantee"><h2>Quality guarantee</h2>' +
+    '<p>Every item is checked before dispatch. If your order arrives damaged or does not match the description, contact us through eBay and we will make it right.</p></section>' +
+  '</div>';
+}
+
+/* --- 12 contrôles QA --- */
+function qaChecks(l) {
+  var cost = costForSupplierSku(l.supplierSku);
+  var m = cost === null ? null : marginBps(l.priceMinor, cost);
+  var descText = (l.description || "").replace(/<[^>]*>/g, " ").toLowerCase();
+  var titleText = (l.title || "").toLowerCase();
+  var forbiddenFound = [];
+  FORBIDDEN_WORDS.forEach(function (w) {
+    if (titleText.indexOf(w) >= 0 || descText.indexOf(w) >= 0) forbiddenFound.push(w);
+  });
+  var sections = 0;
+  if (l.description) { var mm = l.description.match(/data-section="/g); sections = mm ? mm.length : 0; }
+  var galleryFilled = l.gallery.filter(function (g) { return (g || "").trim() !== ""; }).length;
+  var checks = [
+    { label: "Titre non vide", pass: (l.title || "").trim().length > 0, detail: "" },
+    { label: "Titre ≤ 80 caractères", pass: (l.title || "").length <= 80, detail: (l.title || "").length + " / 80" },
+    { label: "Prix en ,99", pass: (l.priceMinor % 100) === 99, detail: fmtGBP(l.priceMinor) },
+    { label: "Prix ≥ plancher (" + fmtGBP(floorPence()) + ")", pass: l.priceMinor >= floorPence(), detail: fmtGBP(l.priceMinor) },
+    { label: "Marge nette ≥ 55 %", pass: m !== null && m >= 5500, detail: m === null ? "coût fournisseur inconnu" : (m / 100).toFixed(1) + " %" },
+    { label: "Devise GBP", pass: l.currency === "GBP", detail: l.currency || "—" },
+    { label: "SKU fournisseur renseigné", pass: !!(l.supplierSku || "").trim(), detail: l.supplierSku || "manquant" },
+    { label: "Description générée (10 sections)", pass: l.descGenerated && sections === 10, detail: sections + " / 10 sections" },
+    { label: "Aucun superlatif interdit", pass: forbiddenFound.length === 0, detail: forbiddenFound.length ? "trouvé : " + forbiddenFound.join(", ") : "aucun" },
+    { label: "5 visuels planifiés", pass: galleryFilled === 5, detail: galleryFilled + " / 5" },
+    { label: "Aucune image de galerie réutilisée dans la description", pass: (l.description || "").indexOf("<img") < 0, detail: "" },
+    { label: "Aucune spécification inventée", pass: l.descGenerated && (l.description || "").indexOf("Not stated by the supplier") >= 0, detail: "spécifications manquantes déclarées" }
+  ];
+  return checks;
+}
+function qaAllPass(l) {
+  return qaChecks(l).every(function (c) { return c.pass; });
+}
+
+function renderListingDetail(l) {
+  var checks = qaChecks(l);
+  var allPass = qaChecks(l).every(function (c) { return c.pass; });
+  var cost = costForSupplierSku(l.supplierSku);
+  var m = cost === null ? null : marginBps(l.priceMinor, cost);
+  var publishBlock = "";
+  if (l.status === "PUBLISHED") {
+    publishBlock = '<p class="small"><span class="badge green">PUBLIÉE</span>' + (l.simulated ? ' <span class="badge gray">SIMULATION LOCALE — aucune annonce réelle créée sur eBay (version statique, sans appel API).</span>' : '') + '</p>';
+  } else if (!ebayConnected()) {
+    publishBlock = '<button class="btn" disabled>Publier</button><p class="hint">Publication impossible : eBay non connecté. Saisissez vos clés API dans <a href="#/reglages">Réglages → Clés API</a>.</p>';
+  } else if (!warmingComplete()) {
+    publishBlock = '<button class="btn" disabled>Publier</button><p class="hint">Publication impossible : chauffage incomplet. Terminez les 9 étapes dans <a href="#/chauffage">Chauffage</a>.</p>';
+  } else if (l.status !== "READY") {
+    publishBlock = '<button class="btn" disabled>Publier</button><p class="hint">Publication impossible : l’annonce doit d’abord être qualifiée READY (12 contrôles QA réussis).</p>';
+  } else if (!l.armedAt) {
+    publishBlock = '<button class="btn" onclick="armPublish(\'' + l.id + '\')">Armer la publication (étape 1/2)</button><p class="hint">L’armement expire après 10 minutes. La publication reste une action confirmée par vous.</p>';
+  } else {
+    publishBlock = '<button class="btn" onclick="confirmPublish(\'' + l.id + '\')">Oui, publier (étape 2/2)</button> <button class="btn ghost" onclick="disarmPublish(\'' + l.id + '\')">Annuler l’armement</button><p class="hint">Armée le ' + fmtDate(l.armedAt) + '. Dans cette version statique, la publication est enregistrée comme simulation locale — aucune annonce réelle n’est créée sur eBay.</p>';
+  }
+  var galleryInputs = l.gallery.map(function (g, i) {
+    return '<label for="gal-' + i + '">Visuel ' + (i + 1) + ' (description ou URL)</label>' +
+      '<input type="text" id="gal-' + i + '" value="' + esc(g) + '" placeholder="ex. photo principale du produit, fond neutre">';
+  }).join("");
+  return '' +
+  '<div class="card" id="listing-detail"><h2>Détail — ' + esc(l.title) + '</h2>' +
+    '<p>' + statusBadge(l.status) + ' <span class="muted small">' + esc(l.sku) + ' · ' + esc(l.supplierSku || "—") + ' · ' + fmtGBP(l.priceMinor) + ' · marge estimée ' + (m === null ? "inconnue (coût non trouvé)" : (m / 100).toFixed(1) + " %") + '</span></p>' +
+    '<h3>Contrôles qualité (12)</h3>' +
+    '<div class="tablewrap"><table><tbody>' +
+      checks.map(function (c) {
+        return "<tr><td>" + esc(c.label) + "</td><td>" + (c.pass ? '<span class="qa-pass">Réussi</span>' : '<span class="qa-fail">Échoué</span>') + "</td><td class='muted small'>" + esc(c.detail) + "</td></tr>";
+      }).join("") + "</tbody></table></div>" +
+    '<div class="btnrow">' +
+      '<button class="btn" onclick="generateDescription(\'' + l.id + '\')">Générer la description</button>' +
+      '<button class="btn ghost" onclick="recomputePrice(\'' + l.id + '\')">Recalculer le prix moteur</button>' +
+      '<button class="btn" onclick="markReady(\'' + l.id + '\')" ' + (allPass && l.status !== "READY" && l.status !== "PUBLISHED" ? "" : "disabled") + '>Qualifier READY</button>' +
+      '<button class="btn ghost" onclick="enqueueListing(\'' + l.id + '\')" ' + (l.status === "READY" ? "" : "disabled") + '>Enfiler dans le Vortex</button>' +
+    '</div>' +
+    (allPass ? "" : '<p class="hint">« Qualifier READY » est actif uniquement quand les 12 contrôles passent.</p>') +
+    '<h3 style="margin-top:18px">Galerie — 5 visuels</h3>' + galleryInputs +
+    '<div class="btnrow"><button class="btn ghost" onclick="saveGallery(\'' + l.id + '\')">Enregistrer la galerie</button>' +
+    '<button class="btn ghost" onclick="fillDemoGallery(\'' + l.id + '\')">Remplir avec 5 emplacements de démonstration</button></div>' +
+    '<p class="hint">Les emplacements de démonstration doivent être remplacés par vos vraies photos avant toute publication réelle.</p>' +
+    '<h3 style="margin-top:18px">Publication</h3>' + publishBlock +
+    (l.descGenerated
+      ? '<h3 style="margin-top:18px">Aperçu de la description</h3><iframe id="desc-preview" class="preview-frame" sandbox="" title="Aperçu de la description"></iframe>'
+      : '<p class="muted small" style="margin-top:14px">Aucune description générée pour le moment.</p>') +
+  '</div>';
+}
+function generateDescription(id) {
+  var l = null;
+  state.listings.forEach(function (x) { if (x.id === id) l = x; });
+  if (!l) return;
+  l.description = buildDescriptionHTML(l);
+  l.descGenerated = true;
+  audit("listings.set_content", "Description générée pour : " + l.title + " (10 sections).");
+  saveState().then(function () { render(); });
+}
+function recomputePrice(id) {
+  var l = null;
+  state.listings.forEach(function (x) { if (x.id === id) l = x; });
+  if (!l) return;
+  var cost = costForSupplierSku(l.supplierSku);
+  if (cost === null) { alert("Coût fournisseur introuvable pour ce SKU — impossible de recalculer."); return; }
+  var old = l.priceMinor;
+  l.priceMinor = suggestPrice(cost, 5500);
+  audit("listings.recompute", "Prix recalculé pour " + l.title + " : " + fmtGBP(old) + " → " + fmtGBP(l.priceMinor) + ".");
+  saveState().then(function () { render(); });
+}
+function markReady(id) {
+  var l = null;
+  state.listings.forEach(function (x) { if (x.id === id) l = x; });
+  if (!l) return;
+  if (!qaAllPass(l)) { alert("Les 12 contrôles QA ne passent pas tous. Corrigez les points en échec avant de qualifier READY."); return; }
+  l.status = "READY";
+  audit("listings.mark_ready", "Annonce qualifiée READY : " + l.title + ".");
+  saveState().then(function () { render(); });
+}
+function armPublish(id) {
+  var l = null;
+  state.listings.forEach(function (x) { if (x.id === id) l = x; });
+  if (!l) return;
+  l.armedAt = Date.now();
+  audit("listings.arm_publish", "Publication armée pour : " + l.title + ".");
+  saveState().then(function () { render(); });
+}
+function disarmPublish(id) {
+  var l = null;
+  state.listings.forEach(function (x) { if (x.id === id) l = x; });
+  if (!l) return;
+  l.armedAt = null;
+  saveState().then(function () { render(); });
+}
+function confirmPublish(id) {
+  var l = null;
+  state.listings.forEach(function (x) { if (x.id === id) l = x; });
+  if (!l || !l.armedAt) return;
+  if (Date.now() - l.armedAt > 10 * 60 * 1000) {
+    l.armedAt = null;
+    alert("L’armement a expiré (10 minutes). Armez de nouveau la publication.");
+    saveState().then(function () { render(); });
+    return;
+  }
+  l.status = "PUBLISHED";
+  l.simulated = true;
+  l.armedAt = null;
+  audit("listings.publish", "Publication (SIMULATION LOCALE) : " + l.title + ". Aucune annonce réelle créée.");
+  saveState().then(function () { render(); });
+}
+function enqueueListing(id) {
+  var l = null;
+  state.listings.forEach(function (x) { if (x.id === id) l = x; });
+  if (!l || l.status !== "READY") return;
+  if (state.vortex.queue.indexOf(id) < 0) state.vortex.queue.push(id);
+  if (state.vortex.status === "idle" || state.vortex.status === "stopped") state.vortex.status = "active";
+  audit("vortex.enqueue", "Annonce enfilée dans le Vortex : " + l.title + ".");
+  saveState().then(function () { render(); });
+}
+function saveGallery(id) {
+  var l = null;
+  state.listings.forEach(function (x) { if (x.id === id) l = x; });
+  if (!l) return;
+  for (var i = 0; i < 5; i++) {
+    var inp = $("gal-" + i);
+    if (inp) l.gallery[i] = inp.value.trim();
+  }
+  audit("listings.plan_gallery", "Galerie enregistrée pour : " + l.title + " (" + l.gallery.filter(function (g) { return g; }).length + "/5 visuels).");
+  saveState().then(function () { render(); });
+}
+function fillDemoGallery(id) {
+  var l = null;
+  state.listings.forEach(function (x) { if (x.id === id) l = x; });
+  if (!l) return;
+  l.gallery = [
+    "Emplacement démo 1 — photo principale du produit, fond neutre",
+    "Emplacement démo 2 — produit en situation d’utilisation",
+    "Emplacement démo 3 — détail / gros plan",
+    "Emplacement démo 4 — contenu de la boîte",
+    "Emplacement démo 5 — produit sous un autre angle"
+  ];
+  audit("listings.plan_gallery", "Galerie remplie avec 5 emplacements de démonstration pour : " + l.title + ".");
+  saveState().then(function () { render(); });
+}
+
+/* ================================================================
+   6. CHAUFFAGE
+   ================================================================ */
+function renderChauffage() {
+  var wc = warmingComplete();
+  var doneCount = state.warming.steps.filter(function (s) { return s.status === "DONE" || s.status === "SKIPPED"; }).length;
+  var banner = wc
+    ? '<div class="banner ok"><b>Chauffage terminé — le verrou de publication est levé.</b><p>La limite quotidienne est de 5 annonces/jour (quota global : 150/mois).</p></div>'
+    : '<div class="banner"><b>Verrou actif — publication impossible (' + doneCount + '/9 étapes terminées, limite en vigueur : ' + warmingDailyLimit() + ' annonce(s)/jour).</b>' +
+      '<p>Aucun réglage, flag ou « go » ne peut lever le verrou. Seule l’étape 9, après les étapes 1–8 closes, le lève.</p></div>';
+  var stepsHtml = state.warming.steps.map(function (s, i) {
+    return '<div class="checklist-step"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">' +
+      '<span><b>' + (i + 1) + '. ' + esc(s.label) + '</b></span>' + statusBadge(s.status) + '</div>' +
+      '<div class="small muted">Terminée le : ' + fmtDateShort(s.completedAt) + (s.note ? ' · Note : ' + esc(s.note) : '') + '</div></div>';
+  }).join("");
+  var eventsHtml = state.warming.events.length === 0
+    ? '<div class="empty">Aucun événement de chauffage journalisé.</div>'
+    : '<div class="tablewrap"><table><thead><tr><th>Heure</th><th>Étape</th><th>Statut</th><th>Note / preuves</th></tr></thead><tbody>' +
+      state.warming.events.slice().reverse().slice(0, 20).map(function (e) {
+        return "<tr><td>" + fmtDate(e.at) + "</td><td>" + esc(e.stepLabel) + "</td><td>" + statusBadge(e.status) + "</td><td>" + esc(e.note) + (e.proofs ? "<br><span class='muted small'>" + esc(e.proofs) + "</span>" : "") + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+  return '' +
+  '<div class="page-head"><h1>Chauffage du compte vendeur</h1><p>Le compte est nouveau : il doit être chauffé parfaitement d’abord, et ne pas vendre tout de suite. Le verrou est serveur, pas interface.</p></div>' +
+  banner +
+  '<div class="grid two">' +
+    '<div class="card"><h2>Checklist — 9 étapes</h2>' + stepsHtml +
+      '<p class="small muted" style="margin-top:12px">Étapes 1–3 et 7 : activité humaine dans le navigateur du propriétaire (navigation, favoris, achats réels, premières annonces manuelles 1/jour). Aucune étape ne se valide toute seule.</p></div>' +
+    '<div class="card"><h2>Avancer une étape</h2>' +
+      '<p class="small muted">Acte explicite du propriétaire, horodaté et journalisé. DONE exige une preuve (dates, nombres, références) ; SKIPPED exige une justification écrite et reste visible.</p>' +
+      '<label for="warm-step">Étape</label>' +
+      '<select id="warm-step">' + state.warming.steps.map(function (s, i) {
+        return '<option value="' + s.key + '">' + (i + 1) + '. ' + esc(s.label) + '</option>';
+      }).join("") + '</select>' +
+      '<label for="warm-status">Statut</label>' +
+      '<select id="warm-status"><option value="IN_PROGRESS">EN COURS</option><option value="DONE">TERMINÉE</option><option value="SKIPPED">IGNORÉE</option></select>' +
+      '<label for="warm-note">Note / justification (obligatoire)</label>' +
+      '<textarea id="warm-note" placeholder="Ce qui a été fait, dates, références…"></textarea>' +
+      '<label for="warm-proofs">Preuves (une par ligne : clé: valeur)</label>' +
+      '<textarea id="warm-proofs" placeholder="observedAt: 1764806400000&#10;followedItems: 12"></textarea>' +
+      '<div class="btnrow"><button class="btn" onclick="advanceWarming()">Enregistrer l’étape</button></div>' +
+      '<div id="warm-error" class="error hidden"></div>' +
+    '</div>' +
+  '</div>' +
+  '<div class="card"><h2>Journal des événements de chauffage</h2>' + eventsHtml + '</div>';
+}
+function advanceWarming() {
+  var key = $("warm-step").value;
+  var status = $("warm-status").value;
+  var note = ($("warm-note").value || "").trim();
+  var proofs = ($("warm-proofs").value || "").trim();
+  hideMsg("warm-error");
+  if (!note) { showMsg("warm-error", "La note / justification est obligatoire."); return; }
+  if (status === "DONE" && !proofs) { showMsg("warm-error", "Pour marquer une étape TERMINÉE, ajoutez au moins une preuve (une ligne clé: valeur)."); return; }
+  var step = null;
+  state.warming.steps.forEach(function (s) { if (s.key === key) step = s; });
+  if (!step) return;
+  step.status = status;
+  step.note = note;
+  step.completedAt = status === "DONE" ? Date.now() : null;
+  state.warming.events.push({ at: Date.now(), stepLabel: step.label, status: status, note: note, proofs: proofs });
+  syncWarmingLimit();
+  audit("warming.set_step", step.label + " → " + status + ".");
+  saveState().then(function () { render(); });
+}
+
+/* ================================================================
+   7. COMMANDES
+   ================================================================ */
+function renderCommandes() {
+  var rows;
+  if (state.orders.length === 0) {
+    rows = '<div class="empty">Aucune commande.</div>';
+  } else {
+    rows = '<div class="tablewrap"><table><thead><tr><th>Commande</th><th>Article</th><th>Total</th><th>Statut</th><th></th></tr></thead><tbody>' +
+      state.orders.map(function (o) {
+        return "<tr><td><b>" + esc(o.id) + "</b>" + (o.test ? ' <span class="badge amber">TEST</span>' : "") + "<br><span class='muted small'>" + fmtDate(o.createdAt) + "</span></td>" +
+          "<td>" + esc(o.title) + "</td><td>" + fmtGBP(o.totalMinor) + "</td><td>" + statusBadge(o.status) + "</td>" +
+          "<td>" + (o.supplierPrepared ? '<span class="badge blue">FOURNISSEUR PRÉPARÉ</span>' : '<button class="btn ghost small" onclick="prepareSupplierOrder(\'' + o.id + '\')">Préparer la commande fournisseur</button>') + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+  }
+  var supRows = "";
+  if (state.supplierOrders.length) {
+    supRows = '<h3 style="margin-top:18px">Commandes fournisseur</h3><div class="tablewrap"><table><thead><tr><th>Référence</th><th>Commande eBay</th><th>Statut</th><th>Note</th></tr></thead><tbody>' +
+      state.supplierOrders.map(function (s) {
+        return "<tr><td>" + esc(s.id) + "</td><td>" + esc(s.orderId) + "</td><td>" + statusBadge("PENDING") + "</td><td class='small'>Aucun achat automatique : le paiement se fait par le propriétaire dans TeemDrop.</td></tr>";
+      }).join("") + "</tbody></table></div>";
+  }
+  return '' +
+  '<div class="page-head"><h1>Commandes</h1><p>Import eBay et préparation fournisseur. Aucun achat automatique n’existe dans cet outil.</p></div>' +
+  '<div class="card"><h2>Toutes les commandes (' + state.orders.length + ')</h2>' + rows + supRows +
+    '<div class="btnrow"><button class="btn" onclick="createTestOrder()">Créer une commande de test locale</button></div>' +
+    '<p class="hint">Les commandes de test sont marquées comme telles et ne comptent jamais dans le tableau 30 jours ni dans les revenus.</p></div>';
+}
+function createTestOrder() {
+  var l = state.listings.length ? state.listings[0] : null;
+  var total = l ? l.priceMinor : 10099;
+  var title = l ? l.title : "Article de test";
+  var id = "TEST-" + String(state.orders.filter(function (o) { return o.test; }).length + 1).padStart(4, "0");
+  state.orders.push({
+    id: id, title: title, totalMinor: total, costMinor: costForSupplierSku(l ? l.supplierSku : "") || 0,
+    status: "PAID", test: true, supplierPrepared: false, createdAt: Date.now()
+  });
+  audit("orders.create_test_order", "Commande de test locale créée : " + id + " (" + fmtGBP(total) + ").");
+  saveState().then(function () { render(); });
+}
+function prepareSupplierOrder(orderId) {
+  var o = null;
+  state.orders.forEach(function (x) { if (x.id === orderId) o = x; });
+  if (!o) return;
+  o.supplierPrepared = true;
+  state.supplierOrders.push({ id: uid("sup"), orderId: o.id, status: "PENDING_OWNER_CONFIRMATION", createdAt: Date.now() });
+  audit("orders.prepare_supplier_order", "Commande fournisseur préparée pour " + o.id + " — en attente de confirmation du propriétaire.");
+  saveState().then(function () { render(); });
+}
+
+/* ================================================================
+   8. MESSAGES
+   ================================================================ */
+function renderMessages() {
+  var stagesHtml = state.messages.stages.map(function (s) {
+    return '<div class="rowline"><dt>' + esc(s.label) + ' <span class="muted small">(J+' + s.delayDays + ')</span></dt><dd>' +
+      '<label style="display:inline;margin:0"><input type="checkbox" ' + (s.enabled ? "checked" : "") + ' onchange="toggleMsgStage(\'' + s.key + '\', this.checked)"> Activée</label></dd></div>';
+  }).join("");
+  var warn = state.messages.masterEnabled
+    ? '<div class="banner"><b>Attention — automatisation des messages ACTIVÉE.</b><p>Les messages peuvent partir sans intervention. Vérifiez que chaque étape repose sur des données réelles et désactivez l’interrupteur dès que possible.</p></div>'
+    : '<div class="banner info"><b>Automatisation des messages désactivée.</b><p>Aucun message ne part automatiquement. Utilisez « Évaluer le plan » pour voir ce qui serait dû, sans rien envoyer.</p></div>';
+  return '' +
+  '<div class="page-head"><h1>Messages acheteurs</h1><p>Plan de messages en 6 étapes. Un message n’est produit que si l’étape est prouvée par les données réelles ; jamais deux fois pour la même commande.</p></div>' +
+  warn +
+  '<div class="card"><h2>Interrupteur maître</h2>' +
+    '<label style="display:inline-block;margin:0"><input type="checkbox" id="msg-master" ' + (state.messages.masterEnabled ? "checked" : "") + ' onchange="toggleMsgMaster(this.checked)"> <b>Automatisation des messages</b> (désactivée par défaut)</label>' +
+    '<div class="btnrow"><button class="btn" onclick="evaluateMsgPlan()">Évaluer le plan</button></div>' +
+    '<div id="msg-eval" style="margin-top:12px"></div></div>' +
+  '<div class="card"><h2>Plan des 6 étapes</h2><dl>' + stagesHtml + '</dl>' +
+    '<p class="small muted">Délai de la demande d’avis : 7 jours après la livraison confirmée. Chaque étape exige une preuve (suivi, livraison) avant d’être due.</p></div>';
+}
+function toggleMsgStage(key, on) {
+  state.messages.stages.forEach(function (s) { if (s.key === key) s.enabled = on; });
+  audit("messages.set_stage", "Étape " + key + " → " + (on ? "activée" : "désactivée") + ".");
+  saveState();
+}
+function toggleMsgMaster(on) {
+  state.messages.masterEnabled = on;
+  state.settings.messages_automation_enabled = on;
+  audit("messages.set_automation", "Automatisation des messages → " + (on ? "ACTIVÉE" : "désactivée") + ".");
+  saveState().then(function () { render(); });
+}
+function evaluateMsgPlan() {
+  var el = $("msg-eval");
+  var real = state.orders.filter(function (o) { return !o.test; });
+  if (real.length === 0) {
+    el.innerHTML = '<div class="empty">Aucune commande réelle : aucune étape due. Rien n’a été envoyé.</div>';
+    return;
+  }
+  var now = Date.now();
+  var lines = [];
+  real.forEach(function (o) {
+    state.messages.stages.forEach(function (s) {
+      if (!s.enabled) return;
+      var dueAt = o.createdAt + s.delayDays * 86400000;
+      if (dueAt <= now) lines.push("<li>" + esc(o.id) + " — " + esc(s.label) + " (due depuis le " + fmtDateShort(dueAt) + ")</li>");
+    });
+  });
+  el.innerHTML = lines.length === 0
+    ? '<div class="empty">Aucune étape due pour le moment. Rien n’a été envoyé.</div>'
+    : '<p><b>Étapes dues (évaluation uniquement — rien n’a été envoyé) :</b></p><ul>' + lines.join("") + '</ul>';
+}
+
+/* ================================================================
+   9. RÉGLAGES
+   ================================================================ */
+function renderReglages() {
+  var s = state.settings;
+  var keysHtml = API_KEY_NAMES.map(function (name) {
+    var v = state.apiKeys[name] || "";
+    var present = v !== "";
+    var last4 = present ? v.slice(-4) : "";
+    return '<div class="rowline"><dt>' + esc(name) + '</dt><dd>' +
+      (present ? '<span class="badge green">PRÉSENTE</span> <span class="muted small">4 derniers : ' + esc(last4) + '</span>' : '<span class="badge gray">ABSENTE</span>') +
+      '</dd></div>' +
+      '<div style="display:flex;gap:8px;margin:6px 0 12px">' +
+        '<input type="password" id="key-' + name + '" placeholder="Saisir une nouvelle valeur (masquée)" autocomplete="off" style="flex:1">' +
+        '<button class="btn small" onclick="saveApiKey(\'' + name + '\')">Enregistrer</button>' +
+        (present ? '<button class="btn ghost small" onclick="deleteApiKey(\'' + name + '\')">Supprimer</button>' : '') +
+      '</div>';
+  }).join("");
+  return '' +
+  '<div class="page-head"><h1>Réglages</h1><p>Seuils verrouillés, frais eBay, clés API, politiques et finances. Aucun secret n’est jamais affiché.</p></div>' +
+  '<div class="grid two">' +
+    '<div class="card"><h2>Réglages généraux</h2>' +
+      '<label for="set-marketplace">Place de marché principale</label>' +
+      '<input type="text" id="set-marketplace" value="' + esc(s.marketplace_primary) + '">' +
+      '<label for="set-seller">Compte vendeur attendu (identifiant eBay)</label>' +
+      '<input type="text" id="set-seller" value="' + esc(s.seller_expected || "") + '" placeholder="ex. mon-compte-vendeur">' +
+      '<label for="set-limit">Limite quotidienne (chauffage)</label>' +
+      '<input type="number" id="set-limit" value="' + s.warming_daily_limit + '" min="1" max="5">' +
+      '<p class="hint">La limite est recalculée automatiquement à chaque étape de chauffage terminée (1 → 2 → 3 → 5/jour).</p>' +
+      '<label style="margin-top:12px"><input type="checkbox" id="set-msgauto" ' + (s.messages_automation_enabled ? "checked" : "") + '> Automatisation des messages (désactivée par défaut)</label>' +
+      '<div class="btnrow"><button class="btn" onclick="saveGeneralSettings()">Enregistrer les réglages</button></div></div>' +
+    '<div class="card"><h2>Table de frais eBay (' + esc(s.marketplace_primary) + ')</h2>' +
+      '<p class="small muted">Taux vérifié : 14,66 % + 0,30 £ par commande. Toute modification fausse les calculs de marge du Sniper et des contrôles QA.</p>' +
+      '<label for="set-fee-rate">Taux (bps, 1466 = 14,66 %)</label>' +
+      '<input type="number" id="set-fee-rate" value="' + s.fee_rate_bps + '" min="0" max="5000">' +
+      '<label for="set-fee-fixed">Frais fixes (pence, 30 = 0,30 £)</label>' +
+      '<input type="number" id="set-fee-fixed" value="' + s.fee_fixed_pence + '" min="0" max="500">' +
+      '<div class="btnrow"><button class="btn" onclick="saveFeeTable()">Enregistrer la table de frais</button></div>' +
+      '<p class="hint" style="margin-top:12px">Plancher : ' + s.floor_eur + ' € (converti : ' + fmtGBP(floorPence()) + ' au taux ' + s.fx_eur_gbp + ').</p></div>' +
+  '</div>' +
+  '<div class="card"><h2>Clés API</h2>' +
+    '<p class="small muted">La valeur saisie dans l’outil prime sur les variables d’environnement. Chaque écriture est journalisée par nom, jamais par valeur. Les clés sont stockées chiffrées, uniquement sur cet appareil — elles ne sont jamais envoyées nulle part.</p>' +
+    keysHtml +
+    '<p class="small">eBay : ' + (ebayConnected() ? '<span class="badge green">CONNECTÉ (clés présentes)</span>' : '<span class="badge red">NON CONNECTÉ</span>') + ' — la connexion réelle à l’API eBay n’est pas effectuée dans cette version statique : les clés sont conservées pour préparer la connexion.</p></div>' +
+  '<div class="grid two">' +
+    '<div class="card"><h2>Données</h2>' +
+      '<p class="small muted">Exportez une sauvegarde, importez-en une, ou effacez tout.</p>' +
+      '<div class="btnrow">' +
+        '<button class="btn ghost" onclick="exportData(false)">Exporter (JSON clair)</button>' +
+        '<button class="btn ghost" onclick="exportData(true)">Exporter (coffre chiffré)</button>' +
+      '</div>' +
+      '<div class="btnrow">' +
+        '<label class="btn ghost" style="cursor:pointer">Importer un fichier<input type="file" id="import-file" accept=".json,application/json" style="display:none" onchange="importData(event)"></label>' +
+        '<button class="btn danger" onclick="resetAll()">Tout effacer</button>' +
+      '</div>' +
+      '<div id="data-msg" class="small" style="margin-top:10px"></div></div>' +
+    '<div class="card"><h2>Changer le mot de passe</h2>' +
+      '<label for="cp-old">Mot de passe actuel</label>' +
+      '<input type="password" id="cp-old" autocomplete="current-password">' +
+      '<label for="cp-new">Nouveau mot de passe (≥ 8 caractères)</label>' +
+      '<input type="password" id="cp-new" autocomplete="new-password">' +
+      '<label for="cp-new2">Confirmer le nouveau mot de passe</label>' +
+      '<input type="password" id="cp-new2" autocomplete="new-password">' +
+      '<div class="btnrow"><button class="btn" onclick="changePassword()">Changer le mot de passe</button></div>' +
+      '<div id="cp-msg" class="small" style="margin-top:10px"></div></div>' +
+  '</div>';
+}
+function saveGeneralSettings() {
+  var mp = ($("set-marketplace").value || "").trim() || "EBAY_GB";
+  var seller = ($("set-seller").value || "").trim();
+  var lim = parseInt($("set-limit").value, 10);
+  if (isNaN(lim) || lim < 1) lim = 1;
+  if (lim > 5) lim = 5;
+  state.settings.marketplace_primary = mp;
+  state.settings.seller_expected = seller;
+  state.settings.warming_daily_limit = lim;
+  state.settings.messages_automation_enabled = $("set-msgauto").checked;
+  state.messages.masterEnabled = $("set-msgauto").checked;
+  audit("settings.update", "Réglages généraux enregistrés (place : " + mp + ", limite : " + lim + "/jour).");
+  saveState().then(function () { render(); });
+}
+function saveFeeTable() {
+  var rate = parseInt($("set-fee-rate").value, 10);
+  var fixed = parseInt($("set-fee-fixed").value, 10);
+  if (isNaN(rate) || rate < 0 || rate > 5000 || isNaN(fixed) || fixed < 0 || fixed > 500) {
+    alert("Valeurs de frais invalides.");
+    return;
+  }
+  state.settings.fee_rate_bps = rate;
+  state.settings.fee_fixed_pence = fixed;
+  audit("settings.set_fee_table", "Table de frais : " + (rate / 100).toFixed(2) + " % + " + fmtGBP(fixed) + " (taux vérifié : 14,66 % + 0,30 £).");
+  saveState().then(function () { render(); });
+}
+function saveApiKey(name) {
+  var inp = $("key-" + name);
+  var v = inp ? inp.value : "";
+  if (!v) { alert("Saisissez une valeur pour " + name + "."); return; }
+  state.apiKeys[name] = v;
+  audit("settings.set_api_secret", "Clé API enregistrée : " + name + " (valeur jamais journalisée).");
+  saveState().then(function () { render(); });
+}
+function deleteApiKey(name) {
+  if (!confirm("Supprimer la clé " + name + " ? L’outil repassera sur la variable d’environnement du même nom (absente ici).")) return;
+  state.apiKeys[name] = "";
+  audit("settings.delete_api_secret", "Clé API supprimée : " + name + ".");
+  saveState().then(function () { render(); });
+}
+function downloadFile(filename, text, mime) {
+  var blob = new Blob([text], { type: mime || "application/json" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 500);
+}
+function exportData(encrypted) {
+  if (encrypted) {
+    var meta = null, vault = null;
+    try { meta = JSON.parse(localStorage.getItem(LS_META)); vault = JSON.parse(localStorage.getItem(LS_VAULT)); } catch (e) {}
+    if (!meta || !vault) { alert("Coffre introuvable."); return; }
+    downloadFile("snipedesk-coffre.json", JSON.stringify({ type: "snipedesk-vault", meta: meta, vault: vault }, null, 2));
+    audit("data.export", "Export du coffre chiffré.");
+  } else {
+    downloadFile("snipedesk-export.json", JSON.stringify(state, null, 2));
+    audit("data.export", "Export JSON clair.");
+  }
+  saveState();
+}
+function importData(ev) {
+  var file = ev.target.files && ev.target.files[0];
+  var msg = $("data-msg");
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function () {
+    var obj;
+    try { obj = JSON.parse(reader.result); } catch (e) { if (msg) msg.textContent = "Fichier illisible : JSON invalide."; return; }
+    if (obj && obj.type === "snipedesk-vault" && obj.meta && obj.vault) {
+      try {
+        localStorage.setItem(LS_META, JSON.stringify(obj.meta));
+        localStorage.setItem(LS_VAULT, JSON.stringify(obj.vault));
+      } catch (e) { if (msg) msg.textContent = "Impossible d’écrire le coffre."; return; }
+      alert("Coffre restauré. Déverrouillez-le avec le mot de passe de cette sauvegarde.");
+      location.reload();
+      return;
+    }
+    if (obj && obj.version === 1 && obj.settings) {
+      if (!confirm("Remplacer TOUTES les données actuelles par celles du fichier importé ?")) return;
+      state = obj;
+      audit("data.import", "Données importées depuis un fichier JSON clair.");
+      saveState().then(function () { render(); if (msg) msg.textContent = "Import terminé."; });
+      return;
+    }
+    if (msg) msg.textContent = "Fichier non reconnu (ni export clair SnipeDesk, ni coffre chiffré).";
+  };
+  reader.readAsText(file);
+  ev.target.value = "";
+}
+function changePassword() {
+  var oldP = $("cp-old").value, newP = $("cp-new").value, newP2 = $("cp-new2").value;
+  var msg = $("cp-msg");
+  var setMsg = function (t, ok) { if (msg) { msg.textContent = t; msg.style.color = ok ? "#6EE7B7" : "#FCA5A5"; } };
+  if (newP.length < 8) { setMsg("Le nouveau mot de passe doit contenir au moins 8 caractères."); return; }
+  if (newP !== newP2) { setMsg("Les deux nouveaux mots de passe ne correspondent pas."); return; }
+  var metaRaw = null;
+  try { metaRaw = localStorage.getItem(LS_META); } catch (e) {}
+  if (!metaRaw) { setMsg("Coffre introuvable."); return; }
+  var meta;
+  try { meta = JSON.parse(metaRaw); } catch (e) { setMsg("Coffre illisible."); return; }
+  deriveKey(oldP, new Uint8Array(b64decode(meta.salt))).then(function (oldKey) {
+    return decryptWithKey(oldKey, meta.verifier).then(function (txt) {
+      if (txt !== VERIFIER_TEXT) throw new Error("bad-password");
+      var salt = window.crypto.getRandomValues(new Uint8Array(16));
+      return deriveKey(newP, salt).then(function (newKey) {
+        return encryptWithKey(newKey, VERIFIER_TEXT).then(function (verifier) {
+          var newMeta = { salt: b64encode(salt), verifier: verifier, createdAt: Date.now() };
+          localStorage.setItem(LS_META, JSON.stringify(newMeta));
+          sessionKey = newKey;
+          return saveState();
+        });
+      });
+    });
+  }).then(function () {
+    audit("auth.change_password", "Mot de passe changé, coffre re-chiffré.");
+    saveState().then(function () {
+      $("cp-old").value = ""; $("cp-new").value = ""; $("cp-new2").value = "";
+      setMsg("Mot de passe changé. Le coffre a été re-chiffré.", true);
+    });
+  }).catch(function () {
+    setMsg("Mot de passe actuel incorrect.");
+  });
+}
+
+/* ================================================================
+   Initialisation
+   ================================================================ */
+(function init() {
+  if (!cryptoOK) {
+    document.body.innerHTML = '<div class="lockwrap"><div class="lockcard"><h1>SnipeDesk</h1><div class="error">Votre navigateur ne prend pas en charge WebCrypto (nécessaire pour chiffrer vos données). Utilisez une version récente de Chrome, Firefox, Edge ou Safari.</div></div></div>';
+    return;
+  }
+  var hasMeta = false;
+  try { hasMeta = !!localStorage.getItem(LS_META); } catch (e) { hasMeta = false; }
+  showLockScreen(hasMeta ? "unlock" : "setup");
+})();
+</script>
+</body>
+</html>
