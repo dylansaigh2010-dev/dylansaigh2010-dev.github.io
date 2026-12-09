@@ -180,25 +180,30 @@
     .grid.two{grid-template-columns:1fr}
     h1{font-size:22px}
     .container{padding:18px 14px 48px}
-    #app{display:block}
+    /* Tout sur le côté, rien en haut : rail d'icônes fixe à gauche */
     .sidebar{
-      position:sticky; top:0; z-index:60; width:auto; height:auto;
-      flex-direction:row; align-items:center; padding:0 12px; gap:10px;
-      border-right:none; border-bottom:1px solid var(--hair);
+      position:fixed; left:0; top:0; z-index:60; width:60px; height:100vh;
+      flex-direction:column; align-items:center; padding:14px 0; gap:16px;
+      border-right:1px solid var(--hair); border-bottom:none;
     }
-    .brand-mark{width:26px;height:26px}
-    .logo{font-size:17px}
-    .sidenav{flex-direction:row; overflow-x:auto; scrollbar-width:none; flex:1; gap:2px}
+    .brand{padding:0}
+    .brand-mark{width:30px;height:30px}
+    .logo{display:none}
+    .sidenav{flex-direction:column; overflow-y:auto; scrollbar-width:none; flex:1; gap:2px; width:100%}
     .sidenav::-webkit-scrollbar{display:none}
-    .navgroup{display:contents}
-    .sidenav a{padding:8px 10px; border-left:none; border-bottom:2px solid transparent}
-    .sidenav a.active{border-bottom-color:var(--accent)}
-    .sidenav a svg{display:none}
-    .navgroup .kicker, .side-foot{display:none}
+    .sidenav a{font-size:0; padding:11px 0; justify-content:center; border-left:none; width:44px; margin:0 auto}
+    .sidenav a svg{display:block; width:20px; height:20px}
+    .sidenav a.active{border-bottom:none; background:rgba(198,241,53,.12)}
+    .navgroup .kicker{display:none}
+    .side-foot{display:flex; border-top:1px solid var(--hair); padding:12px 0 0; align-items:center; gap:8px}
+    .side-foot .mono{display:none}
+    .rail-lock{display:flex !important; width:44px; height:40px; padding:0; align-items:center; justify-content:center}
+    .rail-lock svg{width:18px; height:18px}
+    .main{margin-left:60px}
+    .slimbar{display:none}
     .strip{grid-template-columns:1fr 1fr}
     .strip .cell:nth-child(2){border-right:none}
     .strip .cell:nth-child(1), .strip .cell:nth-child(2){border-bottom:1px solid var(--hair)}
-    .slimbar{padding:0 14px}
     body{font-size:14px}
   }
 
@@ -265,6 +270,7 @@
     <div class="side-foot">
       <div class="mono small muted">EBAY_GB · Sandbox</div>
       <div class="mono small muted">SnipeDesk web v1.0</div>
+      <button class="btn ghost small rail-lock" style="display:none" onclick="lockNow()" title="Verrouiller l'outil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
     </div>
   </aside>
   <div class="main">
