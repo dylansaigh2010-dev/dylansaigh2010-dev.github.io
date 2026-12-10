@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Assistant Vinted — Préparation d'annonces</title>
+<style>
+  :root{
+    /* Même langage visuel que la version web SnipeDesk acceptée par Taous :
+       encre presque noire, filets fins, UN seul accent signal (lime).
+       Pas de dégradé, pas de verre, pas d'emoji. */
+    --bg:#0A0B0E; --panel:#101116; --panel2:#15161D; --hair:#1F222B; --hair2:#2A2D38;
+    --text:#F2F3F5; --muted:#8B8E98; --accent:#C6F135; --accent-ink:#0A0B0E;
+    --green:rgba(74,222,128,.14); --green-t:#4ADE80; --red:rgba(248,113,113,.14); --red-t:#F87171;
+    --amber:rgba(251,191,36,.14); --amber-t:#FBBF24; --blue:rgba(255,255,255,.07); --blue-t:#D1D5DB;
+    --gray:rgba(255,255,255,.07); --gray-t:#D1D5DB; --teal:rgba(255,255,255,.07); --teal-t:#D1D5DB;
+    --warn-bg:rgba(251,191,36,.07); --warn-border:#B45309;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  ::selection{background:var(--accent); color:var(--accent-ink)}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:15px; line-height:1.55; min-height:100vh;
+    font-variant-numeric:tabular-nums;
+  }
+  h1{font-size:28px;margin:0 0 4px 0;letter-spacing:-.03em;font-weight:800}
+  h2{font-size:17px;margin:0 0 10px 0;font-weight:800;letter-spacing:-.01em}
+  h3{font-size:15px;margin:0 0 8px 0;font-weight:700}
+  p{margin:0 0 10px 0}
+  a{color:var(--text); text-decoration:underline; text-underline-offset:2px}
+  a:hover{color:var(--accent)}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+  .kicker{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  /* ---------- barre latérale ---------- */
+  #app{display:flex; min-height:100vh}
+  .sidebar{
+    width:248px; flex-shrink:0; background:var(--bg); border-right:1px solid var(--hair);
+    padding:20px 14px 16px; display:flex; flex-direction:column; gap:22px;
+    position:sticky; top:0; height:100vh;
+  }
+  .brand{display:flex; align-items:center; gap:10px; padding:0 6px}
+  .brand-mark{width:30px;height:30px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .brand-mark svg{width:18px;height:18px}
+  .logo{font-size:18px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+  .logo span{color:var(--muted); font-weight:600}
+  .navgroup{display:flex; flex-direction:column; gap:2px}
+  .navgroup .kicker{padding:0 12px 6px}
+  .sidenav{display:flex; flex-direction:column; gap:14px; flex:1; overflow-y:auto}
+  .sidenav a{
+    color:var(--muted); text-decoration:none; padding:8px 12px; border-radius:8px;
+    font-size:14px; font-weight:600; white-space:nowrap; display:flex; align-items:center; gap:10px;
+    border-left:2px solid transparent;
+  }
+  .sidenav a svg{width:16px;height:16px;flex-shrink:0;opacity:.85}
+  .sidenav a:hover{color:var(--text); background:rgba(255,255,255,.04)}
+  .sidenav a.active{color:var(--text); background:rgba(198,241,53,.08); border-left-color:var(--accent)}
+  .sidenav a.active svg{color:var(--accent); opacity:1}
+  .side-foot{border-top:1px solid var(--hair); padding-top:12px; display:flex; flex-direction:column; gap:4px}
+  .main{flex:1; min-width:0; display:flex; flex-direction:column}
+  .slimbar{
+    position:sticky; top:0; z-index:50;
+    background:var(--bg); border-bottom:1px solid var(--hair);
+    display:flex; align-items:center; gap:12px; padding:0 24px; height:52px;
+  }
+  .slimbar .crumb{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .slimbar .crumb b{color:var(--text); font-weight:700}
+  .slimbar .spacer{flex:1}
+  /* ---------- mise en page ---------- */
+  .container{max-width:1160px; width:100%; margin:0 auto; padding:28px 24px 64px}
+  .page-head{margin-bottom:20px}
+  .page-head p{color:var(--muted); margin:0}
+  .page-head .kicker{display:block; margin-bottom:8px}
+  .grid{display:grid; gap:16px}
+  .grid.two{grid-template-columns:7fr 5fr}
+  .grid > *{min-width:0}
+  .card{
+    background:var(--panel); border:1px solid var(--hair); border-radius:10px;
+    padding:20px 22px; margin-bottom:16px; min-width:0;
+  }
+  .card.tight{padding:14px 16px}
+  .card h2{border-bottom:1px solid var(--hair); padding-bottom:10px}
+  .rowline{display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid var(--hair)}
+  .rowline:last-child{border-bottom:none}
+  .rowline dt{color:var(--muted)}
+  .rowline dd{margin:0; text-align:right; font-weight:600}
+  .kpi{font-size:28px; font-weight:800; line-height:1.1; letter-spacing:-.02em}
+  .kpi-label{color:var(--muted); font-size:13px}
+  .strip{
+    background:var(--panel); border:1px solid var(--hair); border-radius:10px;
+    display:grid; grid-template-columns:repeat(4,1fr); margin-bottom:16px; overflow:hidden;
+  }
+  .strip .cell{padding:16px 20px; border-right:1px solid var(--hair)}
+  .strip .cell:last-child{border-right:none}
+  .strip .cell .kicker{display:block; margin-bottom:6px}
+  .strip .cell .value{font-size:16px; font-weight:700}
+  .progress{height:6px; background:var(--hair); border-radius:999px; margin-top:10px; overflow:hidden}
+  .progress > i{display:block; height:100%; background:var(--accent); border-radius:999px}
+  /* ---------- badges, boutons, formulaires ---------- */
+  .badge{
+    display:inline-block; border-radius:6px; padding:2px 8px;
+    font-size:12px; font-weight:700; white-space:nowrap;
+  }
+  .badge.green{background:var(--green); color:var(--green-t)}
+  .badge.red{background:var(--red); color:var(--red-t)}
+  .badge.amber{background:var(--amber); color:var(--amber-t)}
+  .badge.blue{background:var(--blue); color:var(--blue-t)}
+  .badge.gray{background:var(--gray); color:var(--gray-t)}
+  .badge.teal{background:var(--teal); color:var(--teal-t)}
+  .btn{
+    display:inline-block; border:1px solid transparent; border-radius:8px;
+    background:var(--accent); color:var(--accent-ink); font-weight:800; font-size:14px;
+    padding:9px 16px; cursor:pointer; text-decoration:none; font-family:inherit;
+    transition:filter .16s ease;
+  }
+  .btn:hover{filter:brightness(1.08)}
+  .btn:disabled{background:#1A1B21; color:#52525B; cursor:not-allowed}
+  .btn.ghost{background:transparent; border-color:var(--hair2); color:var(--text)}
+  .btn.ghost:hover{background:rgba(255,255,255,.04); filter:none}
+  .btn.danger{background:#E5484D; color:#fff}
+  .btn.danger:hover{background:#D13438; filter:none}
+  .btn.small{padding:6px 10px; font-size:13px}
+  .btnrow{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+  label{display:block; font-size:13px; font-weight:600; color:var(--muted); margin:12px 0 4px}
+  label:first-child{margin-top:0}
+  input[type=text],input[type=password],input[type=number],select,textarea{
+    width:100%; background:var(--bg); border:1px solid var(--hair2); border-radius:8px;
+    color:var(--text); padding:9px 11px; font-size:14px; font-family:inherit;
+  }
+  input:focus,select:focus,textarea:focus{outline:none; border-color:var(--accent)}
+  textarea{min-height:70px; resize:vertical}
+  .hint{font-size:12px; color:var(--muted); margin-top:4px}
+  .counter{font-size:12px; color:var(--muted); text-align:right}
+  .counter.over{color:#F87171; font-weight:700}
+  /* ---------- tableaux ---------- */
+  .tablewrap{overflow-x:auto; min-width:0}
+  table{width:100%; border-collapse:collapse; font-size:14px}
+  th{border-bottom:1px solid var(--hair); padding:8px; text-align:left; color:var(--text); font-weight:700; white-space:nowrap}
+  td{border-bottom:1px solid var(--hair); padding:8px; vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .empty{color:var(--muted); padding:14px 4px}
+  /* ---------- bandeaux ---------- */
+  .banner{
+    border-radius:10px; padding:14px 18px; margin-bottom:16px;
+    border:1px solid var(--warn-border); background:var(--warn-bg);
+  }
+  .banner b{font-size:15px}
+  .banner.info{background:rgba(255,255,255,.04); border-color:var(--hair2)}
+  .banner.ok{background:rgba(74,222,128,.08); border-color:#15803D}
+  .banner p{margin:4px 0 0}
+  /* ---------- écran de verrouillage ---------- */
+  .lockwrap{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px}
+  .lockcard{
+    width:100%; max-width:440px; background:var(--panel); border:1px solid var(--hair);
+    border-radius:12px; padding:28px 26px;
+  }
+  .lockcard h1{text-align:center}
+  .lockcard .sub{text-align:center; color:var(--muted); margin-bottom:18px}
+  .error{
+    background:rgba(248,113,113,.10); border:1px solid rgba(248,113,113,.4); color:#FCA5A5;
+    border-radius:8px; padding:10px 12px; margin:10px 0; font-size:14px;
+  }
+  .success{
+    background:rgba(74,222,128,.10); border:1px solid rgba(74,222,128,.4); color:#86EFAC;
+    border-radius:8px; padding:10px 12px; margin:10px 0; font-size:14px;
+  }
+  .checklist-step{padding:10px 0; border-bottom:1px solid var(--hair)}
+  .checklist-step:last-child{border-bottom:none}
+  .checkitem{display:flex; align-items:flex-start; gap:10px; padding:9px 0; border-bottom:1px solid var(--hair); cursor:pointer}
+  .checkitem:last-child{border-bottom:none}
+  .checkitem input{width:18px; height:18px; margin-top:2px; accent-color:var(--accent); flex-shrink:0}
+  .checkitem.done span{color:var(--muted); text-decoration:line-through}
+  .outbox{
+    background:var(--bg); border:1px solid var(--hair2); border-radius:8px;
+    padding:12px 14px; font-size:14px; white-space:pre-wrap; word-break:break-word;
+    max-height:320px; overflow-y:auto; margin-top:6px;
+  }
+  .hidden{display:none !important}
+  footer{color:var(--muted); font-size:12px; text-align:center; padding:20px}
+  @media (max-width:720px){
+    .grid.two{grid-template-columns:1fr}
+    h1{font-size:22px}
+    .container{padding:18px 14px 48px}
+    /* Tout sur le côté, rien en haut : rail d'icônes fixe à gauche */
+    .sidebar{
+      position:fixed; left:0; top:0; z-index:60; width:60px; height:100vh;
+      flex-direction:column; align-items:center; padding:14px 0; gap:16px;
+      border-right:1px solid var(--hair); border-bottom:none;
+    }
+    .brand{padding:0}
+    .brand-mark{width:30px;height:30px}
+    .logo{display:none}
+    .sidenav{flex-direction:column; overflow-y:auto; scrollbar-width:none; flex:1; gap:2px; width:100%}
+    .sidenav::-webkit-scrollbar{display:none}
+    .sidenav a{font-size:0; padding:11px 0; justify-content:center; border-left:none; width:44px; margin:0 auto}
+    .sidenav a svg{display:block; width:20px; height:20px}
+    .sidenav a.active{border-bottom:none; background:rgba(198,241,53,.12)}
+    .navgroup .kicker{display:none}
+    .side-foot{display:flex; border-top:1px solid var(--hair); padding:12px 0 0; align-items:center; gap:8px}
+    .side-foot .mono{display:none}
+    .rail-lock{display:flex !important; width:44px; height:40px; padding:0; align-items:center; justify-content:center}
+    .rail-lock svg{width:18px; height:18px}
+    .main{margin-left:60px}
+    .slimbar{display:none}
+    .strip{grid-template-columns:1fr 1fr}
+    .strip .cell:nth-child(2){border-right:none}
+    .strip .cell:nth-child(1), .strip .cell:nth-child(2){border-bottom:1px solid var(--hair)}
+    body{font-size:14px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== ÉCRAN DE VERROUILLAGE ==================== -->
+<div id="lockscreen" class="lockwrap hidden">
+  <div class="lockcard">
+    <h1>Assistant <span style="color:#9CA3AF">Vinted</span></h1>
+    <p class="sub">Préparation d'annonces — vos données sont chiffrées sur cet appareil.</p>
+    <div id="lock-error" class="error hidden"></div>
+    <div id="lock-ok" class="success hidden"></div>
+
+    <!-- Création du mot de passe (première ouverture) -->
+    <div id="setup-box" class="hidden">
+      <p><b>Créer votre mot de passe</b></p>
+      <p class="muted small">Ce mot de passe protège l'accès à l'outil. Il n'est stocké nulle part : si vous l'oubliez, vos données sont perdues définitivement. Choisissez au moins 8 caractères.</p>
+      <label for="setup-pass">Mot de passe (≥ 8 caractères)</label>
+      <input type="password" id="setup-pass" autocomplete="new-password">
+      <label for="setup-pass2">Confirmer le mot de passe</label>
+      <input type="password" id="setup-pass2" autocomplete="new-password">
+      <div class="btnrow"><button class="btn" style="width:100%" onclick="createPassword()">Créer et ouvrir l'assistant</button></div>
+    </div>
+
+    <!-- Déverrouillage -->
+    <div id="unlock-box" class="hidden">
+      <p><b>Déverrouiller l'assistant</b></p>
+      <label for="unlock-pass">Mot de passe</label>
+      <input type="password" id="unlock-pass" autocomplete="current-password" onkeydown="if(event.key==='Enter')unlock()">
+      <div class="btnrow"><button class="btn" style="width:100%" onclick="unlock()">Déverrouiller</button></div>
+      <p class="small muted" style="margin-top:16px">
+        Mot de passe oublié ? <a href="#" onclick="resetAll(event)">Effacer toutes les données et recommencer</a>.
+        Cette action supprime définitivement toutes les données locales (brouillons, ventes, offres).
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== APPLICATION ==================== -->
+<div id="app" class="hidden">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#0A0B0E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4L12 22 2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg></span>
+      <span class="logo">Assistant <span>Vinted</span></span>
+    </div>
+    <nav class="sidenav" id="topnav">
+      <div class="navgroup"><span class="kicker">01 — Préparer</span>
+        <a href="#/console" data-route="console"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Console</a>
+        <a href="#/preparateur" data-route="preparateur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>Nouvelle annonce</a>
+        <a href="#/offres" data-route="offres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4L12 22 2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>Aide aux offres</a>
+      </div>
+      <div class="navgroup"><span class="kicker">02 — Suivi</span>
+        <a href="#/ventes" data-route="ventes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Ventes</a>
+        <a href="#/messages" data-route="messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Réponses types</a>
+      </div>
+      <div class="navgroup"><span class="kicker">03 — Système</span>
+        <a href="#/reglages" data-route="reglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>Réglages</a>
+      </div>
+    </nav>
+    <div class="side-foot">
+      <div class="mono small muted">Vinted · Préparation</div>
+      <div class="mono small muted">Assistant Vinted v1.0</div>
+      <button class="btn ghost small rail-lock" style="display:none" onclick="lockNow()" title="Verrouiller l'outil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="slimbar">
+      <span class="crumb" id="slim-title">Assistant Vinted — <b>Console</b></span>
+      <span class="badge gray">PRÉPARATION SEULEMENT</span>
+      <span class="spacer"></span>
+      <button class="btn ghost small" onclick="lockNow()" title="Verrouiller l'outil">Verrouiller</button>
+    </header>
+    <main class="container" id="view"></main>
+    <footer>Assistant Vinted — préparation d'annonces uniquement. L'outil ne se connecte jamais à Vinted : la publication se fait dans l'appli Vinted. Les données sont stockées uniquement sur cet appareil, chiffrées avec votre mot de passe.</footer>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ================================================================
+   Assistant Vinted — version web statique (fichier unique, sans serveur)
+   PRÉPARATION SEULEMENT : aucun appel réseau vers Vinted, aucune
+   connexion, aucune clé, aucune publication automatique.
+   Données chiffrées (AES-GCM, clé PBKDF2) dans localStorage.
+   ================================================================ */
+
+/* ---------- Constantes ---------- */
+var LS_META = "vinted_assistant_meta_v1";
+var LS_VAULT = "vinted_assistant_vault_v1";
+var PBKDF2_ITER = 100000;
+var VERIFIER_TEXT = "vinted-assistant-verifier-v1";
+
+/* Règles vendeur Vinted France [VÉRIFIÉ — centre d'aide Vinted, vinted.fr/help] :
+   - 0 € de frais de vente pour un vendeur particulier, mise en ligne gratuite ;
+   - l'acheteur paie les frais Vinted (généralement 5 % + 0,70 €) et les frais de port ;
+   - envoi sous 5 jours ouvrés, sinon annulation automatique et remboursement de l'acheteur ;
+   - paiement versé sur le porte-monnaie 2 jours après la finalisation ; virement vers la banque sous 5 jours ouvrés ;
+   - modes d'envoi : Vinted Go, Mondial Relay, Chronopost Shop2Shop, Colissimo, DHL Express — bordereau prépayé fourni. */
+var SHIP_WORKING_DAYS = 5;
+
+var CATEGORIES = ["Vêtements", "Chaussures", "Accessoires", "Jouets", "Maison", "Électronique", "Livres & médias", "Beauté", "Sport", "Autre"];
+var ETATS = ["Neuf avec étiquette", "Neuf sans étiquette", "Très bon état", "Bon état", "Satisfaisant"];
+
+var PHOTO_LISTS = {
+  "Vêtements": ["Face", "Dos", "Étiquette (marque + taille)", "Défauts en gros plan", "Mesures (mètre ruban visible)", "Détail de la matière", "Porté ou sur cintre"],
+  "Chaussures": ["Face", "Profil", "Semelle", "Talon", "Étiquette taille", "Intérieur", "Défauts en gros plan"],
+  "Accessoires": ["Vue d'ensemble", "Détail", "Fermeture ou mécanisme", "Marque / logo", "Défauts en gros plan"],
+  "Électronique": ["Face", "Dos", "Écran allumé", "Connectique", "Accessoires inclus", "Défauts en gros plan"],
+  "Maison": ["Vue d'ensemble", "Détail", "Dimensions", "Défauts en gros plan"],
+  "default": ["Face", "Dos", "Détail", "Défauts en gros plan", "Mesures"]
+};
+
+var SALE_STATUSES = ["VENDU", "EXPEDIE", "EN_ROUTE", "LIVRE", "ENCAISSE"];
+var SALE_STATUS_LABELS = { VENDU: "Vendu", EXPEDIE: "Expédié", EN_ROUTE: "En route", LIVRE: "Livré", ENCAISSE: "Encaissé" };
+
+/* Messages types — français naturel, sans tournure robotique. [article], [taille], [montant] à remplir. */
+var MSG_TEMPLATES = [
+  { key: "taille_etat", title: "Question sur la taille ou l'état", text: "Bonjour ! Oui, l'article est bien en taille [taille]. Il est en [état], [précision]. Si tu veux, je peux te faire d'autres photos ou te donner les mesures exactes." },
+  { key: "baisse_prix", title: "Demande de baisse de prix", text: "Bonjour, merci pour ta proposition. Je peux descendre à [montant] €, mais je ne peux pas aller plus bas — l'article est en [état] et le prix est déjà raisonnable pour ce modèle. Dis-moi si ça te convient." },
+  { key: "envoi", title: "Question sur l'envoi", text: "Bonjour ! Oui, j'envoie sous 1 à 2 jours ouvrés avec le bordereau Vinted. Tu choisis le mode d'envoi à la commande (relais ou domicile) et le suivi apparaîtra dans notre conversation." },
+  { key: "lot", title: "Proposition de lot", text: "Bonjour ! Si tu prends [article 1] et [article 2] ensemble, je peux te faire un petit geste sur le total. Dis-moi ce qui t'intéresse et on voit ça ensemble." },
+  { key: "remerciement", title: "Remerciement après vente", text: "Merci beaucoup pour ton achat ! Je prépare ton colis avec soin et je l'envoie très vite. N'hésite pas à me dire quand il arrive bien." },
+  { key: "vendu", title: "Article déjà vendu", text: "Bonjour, merci pour ton message. L'article vient d'être vendu, désolé. Bonne recherche à toi !" }
+];
+
+/* ---------- Utilitaires ---------- */
+var _uid = 0;
+function uid(prefix) {
+  _uid += 1;
+  return (prefix || "id") + "-" + Date.now().toString(36) + "-" + _uid.toString(36);
+}
+function esc(s) {
+  return String(s === undefined || s === null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function fmtEUR(n) {
+  if (n === null || n === undefined || isNaN(n)) return "—";
+  return Number(n).toFixed(2).replace(".", ",") + " €";
+}
+function fmtDateShort(ms) {
+  if (!ms) return "—";
+  return new Date(ms).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
+}
+function fmtDate(ms) {
+  if (!ms) return "—";
+  return new Date(ms).toLocaleString("fr-FR", { timeZone: "Europe/Paris" });
+}
+function b64encode(buf) {
+  var bytes = new Uint8Array(buf), s = "";
+  for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s);
+}
+function b64decode(str) {
+  var bin = atob(str), bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+function $(id) { return document.getElementById(id); }
+function showMsg(boxId, text) {
+  var el = $(boxId);
+  if (!el) return;
+  el.textContent = text;
+  el.classList.remove("hidden");
+}
+function hideMsg(boxId) {
+  var el = $(boxId);
+  if (el) el.classList.add("hidden");
+}
+function parseEUR(v) {
+  if (v === null || v === undefined) return null;
+  var s = String(v).trim().replace(",", ".");
+  if (s === "") return null;
+  var n = parseFloat(s);
+  return isNaN(n) ? null : n;
+}
+function median(nums) {
+  if (!nums || nums.length === 0) return null;
+  var a = nums.slice().sort(function (x, y) { return x - y; });
+  var m = a.length >> 1;
+  return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+}
+function roundHalf(n) { return Math.round(n * 2) / 2; }
+/* Date limite d'envoi : date de vente + 5 jours ouvrés (samedi/dimanche exclus). */
+function shipDeadline(dateStr) {
+  if (!dateStr) return null;
+  var d = new Date(dateStr + "T12:00:00");
+  if (isNaN(d.getTime())) return null;
+  var added = 0;
+  while (added < SHIP_WORKING_DAYS) {
+    d.setDate(d.getDate() + 1);
+    var day = d.getDay();
+    if (day !== 0 && day !== 6) added++;
+  }
+  return d.getTime();
+}
+function copyText(text, btn) {
+  function done() {
+    if (!btn) return;
+    var o = btn.getAttribute("data-label") || btn.textContent;
+    btn.setAttribute("data-label", o);
+    btn.textContent = "Copié !";
+    setTimeout(function () { btn.textContent = o; }, 1500);
+  }
+  function fallback() {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(function () { fallback(); done(); });
+  } else { fallback(); done(); }
+}
+
+/* ---------- Chiffrement (WebCrypto) ---------- */
+var sessionKey = null;   /* clé AES-GCM en mémoire uniquement, jamais persistée */
+var cryptoOK = !!(window.crypto && window.crypto.subtle);
+
+function deriveKey(password, saltBuf) {
+  var enc = new TextEncoder();
+  return window.crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"])
+    .then(function (baseKey) {
+      return window.crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: saltBuf, iterations: PBKDF2_ITER, hash: "SHA-256" },
+        baseKey, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    });
+}
+function encryptWithKey(key, plaintext) {
+  var enc = new TextEncoder();
+  var iv = window.crypto.getRandomValues(new Uint8Array(12));
+  return window.crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, enc.encode(plaintext))
+    .then(function (ct) { return { iv: b64encode(iv), ct: b64encode(ct) }; });
+}
+function decryptWithKey(key, pack) {
+  return window.crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: new Uint8Array(b64decode(pack.iv)) }, key, b64decode(pack.ct))
+    .then(function (pt) { return new TextDecoder().decode(pt); });
+}
+
+/* ---------- État (chiffré dans localStorage) ---------- */
+var state = null;
+
+function defaultState() {
+  return {
+    version: 1,
+    createdAt: Date.now(),
+    drafts: [],
+    offers: [
+      { id: "offer-bramu", article: "Pull noir", prixAffiche: 10.99, offre: 7, acheteur: "bramu.vt", status: "EN_ATTENTE", createdAt: Date.parse("2026-12-09T12:40:00+01:00") },
+      { id: "offer-disney", article: "Article Disney", prixAffiche: null, offre: 6, acheteur: null, status: "EN_ATTENTE", createdAt: Date.parse("2026-12-09T13:55:00+01:00") }
+    ],
+    sales: [
+      { id: "sale-rituals", article: "Rituals", prix: 16, acheteur: "palamari888", suivi: "1796733797315415", transporteur: "Vinted Go", status: "EN_ROUTE", dateVente: "2026-12-08", livraisonEstimee: "16–18/12/2026", note: "Colis déposé en relais, en route.", createdAt: Date.parse("2026-12-08T12:00:00+01:00") },
+      { id: "sale-bougie", article: "Bougie", prix: 9, acheteur: "marlou2709", suivi: "1796843024583394", transporteur: "Vinted Go", status: "EXPEDIE", dateVente: "2026-12-09", livraisonEstimee: "", note: "Colis déposé au relais Vinted Go.", createdAt: Date.parse("2026-12-09T16:59:00+01:00") },
+      { id: "sale-northface", article: "Sweat North Face", prix: 12, acheteur: "lulou76000", suivi: "", transporteur: "", status: "EXPEDIE", dateVente: "", livraisonEstimee: "10–14/12/2026", note: "", createdAt: Date.parse("2026-12-09T12:00:00+01:00") }
+    ],
+    audit: []
+  };
+}
+function saveState() {
+  if (!sessionKey) return Promise.resolve(false);
+  return encryptWithKey(sessionKey, JSON.stringify(state)).then(function (pack) {
+    try { localStorage.setItem(LS_VAULT, JSON.stringify(pack)); } catch (e) { return false; }
+    return true;
+  });
+}
+function loadState() {
+  var raw = null;
+  try { raw = localStorage.getItem(LS_VAULT); } catch (e) { return Promise.resolve(null); }
+  if (!raw) return Promise.resolve(null);
+  try {
+    var pack = JSON.parse(raw);
+    return decryptWithKey(sessionKey, pack).then(function (txt) {
+      var s = JSON.parse(txt);
+      if (!s || s.version !== 1) return null;
+      return s;
+    }).catch(function () { return null; });
+  } catch (e) { return Promise.resolve(null); }
+}
+function audit(action, detail) {
+  if (!state) return;
+  state.audit.unshift({ at: Date.now(), action: action, detail: detail || "" });
+  if (state.audit.length > 200) state.audit.length = 200;
+}
+function statusBadge(status) {
+  var map = {
+    BROUILLON: ["gray", "BROUILLON"], PRETE: ["blue", "PRÊTE À PUBLIER"],
+    PUBLIEE_MANUELLE: ["green", "PUBLIÉE DANS L'APPLI"],
+    VENDU: ["blue", "VENDU"], EXPEDIE: ["blue", "EXPÉDIÉ"], EN_ROUTE: ["green", "EN ROUTE"],
+    LIVRE: ["green", "LIVRÉ"], ENCAISSE: ["green", "ENCAISSÉ"],
+    EN_ATTENTE: ["amber", "EN ATTENTE"], ACCEPTEE: ["green", "ACCEPTÉE"], REFUSEE: ["red", "REFUSÉE"]
+  };
+  var m = map[status] || ["gray", status];
+  return '<span class="badge ' + m[0] + '">' + esc(m[1]) + "</span>";
+}
+
+/* ================================================================
+   Écran de verrouillage
+   ================================================================ */
+function showLockScreen(mode) {
+  $("lockscreen").classList.remove("hidden");
+  $("app").classList.add("hidden");
+  hideMsg("lock-error"); hideMsg("lock-ok");
+  $("setup-box").classList.toggle("hidden", mode !== "setup");
+  $("unlock-box").classList.toggle("hidden", mode !== "unlock");
+  if (mode === "setup") { setTimeout(function () { $("setup-pass").focus(); }, 50); }
+  else { setTimeout(function () { $("unlock-pass").focus(); }, 50); }
+}
+function showApp() {
+  $("lockscreen").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  render();
+}
+function createPassword() {
+  var p1 = $("setup-pass").value, p2 = $("setup-pass2").value;
+  hideMsg("lock-error"); hideMsg("lock-ok");
+  if (!cryptoOK) { showMsg("lock-error", "Ce navigateur ne permet pas le chiffrement (WebCrypto indisponible)."); return; }
+  if (p1.length < 8) { showMsg("lock-error", "Le mot de passe doit contenir au moins 8 caractères."); return; }
+  if (p1 !== p2) { showMsg("lock-error", "Les deux mots de passe ne correspondent pas."); return; }
+  var salt = window.crypto.getRandomValues(new Uint8Array(16));
+  deriveKey(p1, salt).then(function (key) {
+    sessionKey = key;
+    return encryptWithKey(key, VERIFIER_TEXT).then(function (verifier) {
+      var meta = { salt: b64encode(salt), verifier: verifier, createdAt: Date.now() };
+      localStorage.setItem(LS_META, JSON.stringify(meta));
+      state = defaultState();
+      audit("setup", "Mot de passe créé, coffre initialisé.");
+      return saveState();
+    });
+  }).then(function () {
+    $("setup-pass").value = ""; $("setup-pass2").value = "";
+    showApp();
+  }).catch(function () {
+    showMsg("lock-error", "Erreur lors de la création du coffre. Réessayez.");
+  });
+}
+function unlock() {
+  var p = $("unlock-pass").value;
+  hideMsg("lock-error"); hideMsg("lock-ok");
+  if (!p) { showMsg("lock-error", "Saisissez votre mot de passe."); return; }
+  var metaRaw = null;
+  try { metaRaw = localStorage.getItem(LS_META); } catch (e) {}
+  if (!metaRaw) { showMsg("lock-error", "Aucun coffre trouvé sur cet appareil."); return; }
+  var meta;
+  try { meta = JSON.parse(metaRaw); } catch (e) { showMsg("lock-error", "Coffre illisible."); return; }
+  deriveKey(p, new Uint8Array(b64decode(meta.salt))).then(function (key) {
+    return decryptWithKey(key, meta.verifier).then(function (txt) {
+      if (txt !== VERIFIER_TEXT) throw new Error("bad-password");
+      sessionKey = key;
+      return loadState();
+    });
+  }).then(function (s) {
+    if (!s) throw new Error("bad-vault");
+    state = s;
+    $("unlock-pass").value = "";
+    showApp();
+  }).catch(function () {
+    sessionKey = null;
+    showMsg("lock-error", "Mot de passe incorrect ou coffre illisible. Réessayez.");
+  });
+}
+function resetAll(ev) {
+  if (ev) ev.preventDefault();
+  if (!confirm("EFFACER DÉFINITIVEMENT toutes les données de l'Assistant Vinted de cet appareil ?\n\nBrouillons, ventes, offres : tout sera perdu. Cette action est irréversible.")) return;
+  try { localStorage.removeItem(LS_META); localStorage.removeItem(LS_VAULT); } catch (e) {}
+  sessionKey = null; state = null;
+  location.hash = "#/console";
+  showLockScreen("setup");
+  showMsg("lock-ok", "Toutes les données ont été effacées. Créez un nouveau mot de passe.");
+}
+function lockNow() {
+  sessionKey = null;
+  showLockScreen("unlock");
+}
+
+/* ================================================================
+   Routeur
+   ================================================================ */
+var ROUTES = ["console", "preparateur", "offres", "ventes", "messages", "reglages"];
+var currentRoute = "console";
+function currentRouteFromHash() {
+  var h = (location.hash || "").replace(/^#\/?/, "");
+  return ROUTES.indexOf(h) >= 0 ? h : "console";
+}
+function render() {
+  if (!state || !sessionKey) return;
+  currentRoute = currentRouteFromHash();
+  var nav = document.querySelectorAll("#topnav a");
+  for (var i = 0; i < nav.length; i++) {
+    nav[i].classList.toggle("active", nav[i].getAttribute("data-route") === currentRoute);
+  }
+  var titles = { console: "Console", preparateur: "Nouvelle annonce", offres: "Aide aux offres", ventes: "Ventes", messages: "Réponses types", reglages: "Réglages" };
+  var st = document.getElementById("slim-title"); if (st) st.innerHTML = "Assistant Vinted — <b>" + (titles[currentRoute] || "Console") + "</b>";
+  var html = "";
+  if (currentRoute === "console") html = renderConsole();
+  else if (currentRoute === "preparateur") html = renderPreparateur();
+  else if (currentRoute === "offres") html = renderOffres();
+  else if (currentRoute === "ventes") html = renderVentes();
+  else if (currentRoute === "messages") html = renderMessages();
+  else if (currentRoute === "reglages") html = renderReglages();
+  $("view").innerHTML = html;
+  afterRender();
+}
+function afterRender() {
+  if (currentRoute === "preparateur") restorePrepForm();
+  if (currentRoute === "offres" && offerForm.prix) {
+    var p = $("off-prix"); if (p) p.value = offerForm.prix;
+    var o = $("off-offre"); if (o) o.value = offerForm.offre;
+  }
+}
+window.addEventListener("hashchange", function () { if (state) render(); });
+function goRoute(r) { location.hash = "#/" + r; }
+
+var PREP_BANNER =
+  '<div class="banner info"><b>Préparation seulement — la publication se fait dans l\u2019appli Vinted.</b>' +
+  '<p>Cet outil ne se connecte jamais à Vinted : il prépare le titre, la description et le prix. Tu copies, tu colles dans l\u2019appli, tu publies.</p></div>';
+
+/* ================================================================
+   1. CONSOLE
+   ================================================================ */
+function renderConsole() {
+  var drafts = state.drafts.length;
+  var ready = 0; state.drafts.forEach(function (d) { if (d.status === "PRETE") ready++; });
+  var totalVendu = 0, totalEncaisse = 0;
+  state.sales.forEach(function (s) {
+    totalVendu += (s.prix || 0);
+    if (s.status === "ENCAISSE") totalEncaisse += (s.prix || 0);
+  });
+  var pendingOffers = 0; state.offers.forEach(function (o) { if (o.status === "EN_ATTENTE") pendingOffers++; });
+  var toShip = state.sales.filter(function (s) { return s.status === "VENDU"; });
+  var shipHtml;
+  if (toShip.length === 0) {
+    shipHtml = '<div class="empty">Rien à expédier pour le moment — toutes les ventes sont déjà parties ou livrées.</div>';
+  } else {
+    shipHtml = '<div class="tablewrap"><table><thead><tr><th>Article</th><th>Acheteur</th><th>À envoyer avant le</th></tr></thead><tbody>' +
+      toShip.map(function (s) {
+        var dl = shipDeadline(s.dateVente);
+        return "<tr><td><b>" + esc(s.article) + "</b></td><td>" + esc(s.acheteur || "—") + "</td><td><b>" + fmtDateShort(dl) + "</b> <span class='muted small'>(5 jours ouvrés après la vente)</span></td></tr>";
+      }).join("") + "</tbody></table></div>";
+  }
+  var salesRows = state.sales.map(function (s) {
+    return "<tr><td><b>" + esc(s.article) + "</b></td><td>" + esc(s.acheteur || "—") + "</td><td>" + fmtEUR(s.prix) + "</td><td>" + statusBadge(s.status) + "</td><td>" + esc(s.suivi || "—") + "</td></tr>";
+  }).join("");
+  var auditHtml = state.audit.length === 0
+    ? '<div class="empty">Aucune action journalisée pour le moment.</div>'
+    : '<div class="tablewrap"><table><thead><tr><th>Heure</th><th>Action</th><th>Détail</th></tr></thead><tbody>' +
+      state.audit.slice(0, 10).map(function (a) {
+        return "<tr><td>" + fmtDate(a.at) + "</td><td>" + esc(a.action) + "</td><td>" + esc(a.detail) + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+  return '' +
+  '<div class="page-head"><span class="kicker">Préparation d\u2019annonces · Compte ta2_8</span><h1>Console</h1><p>Préparer, suivre, répondre — la publication se fait dans l\u2019appli Vinted.</p></div>' +
+  PREP_BANNER +
+  '<div class="strip">' +
+    '<div class="cell"><span class="kicker">Annonces préparées</span><div class="kpi">' + drafts + '</div><div class="small muted" style="margin-top:6px">' + ready + ' prête(s) à publier</div></div>' +
+    '<div class="cell"><span class="kicker">Ventes suivies</span><div class="kpi">' + state.sales.length + '</div><div class="small muted" style="margin-top:6px">dont ' + toShip.length + ' à expédier</div></div>' +
+    '<div class="cell"><span class="kicker">Total vendu</span><div class="kpi">' + fmtEUR(totalVendu) + '</div><div class="small muted" style="margin-top:6px">0 € de frais vendeur</div></div>' +
+    '<div class="cell"><span class="kicker">Offres en attente</span><div class="kpi">' + pendingOffers + '</div><div class="small muted" style="margin-top:6px"><a href="#/offres">Voir les offres →</a></div></div>' +
+  '</div>' +
+  '<div class="card"><h2>À expédier</h2>' + shipHtml + '</div>' +
+  '<div class="grid two">' +
+    '<div class="card"><h2>Ventes récentes</h2><div class="tablewrap"><table><thead><tr><th>Article</th><th>Acheteur</th><th>Prix</th><th>Statut</th><th>Suivi</th></tr></thead><tbody>' + salesRows + '</tbody></table></div>' +
+    '<div class="btnrow"><button class="btn ghost" onclick="goRoute(\'ventes\')">Toutes les ventes →</button></div></div>' +
+    '<div class="card"><h2>Ce qu\u2019il faut savoir [VÉRIFIÉ]</h2><dl>' +
+      '<div class="rowline"><dt>Frais vendeur</dt><dd>0 €</dd></div>' +
+      '<div class="rowline"><dt>Tu reçois</dt><dd>le prix affiché en entier</dd></div>' +
+      '<div class="rowline"><dt>Envoi</dt><dd>sous 5 jours ouvrés</dd></div>' +
+      '<div class="rowline"><dt>Paiement</dt><dd>2 jours après finalisation</dd></div>' +
+    '</dl>' +
+    '<p class="small muted" style="margin-top:10px">Source : centre d\u2019aide Vinted (vinted.fr/help). L\u2019acheteur paie les frais Vinted (généralement 5 % + 0,70 €) et les frais de port.</p>' +
+    '<div class="btnrow"><button class="btn" onclick="goRoute(\'preparateur\')">Préparer une annonce →</button></div></div>' +
+  '</div>' +
+  '<div class="card"><h2>Journal d\u2019audit</h2>' + auditHtml + '</div>';
+}
+
+/* ================================================================
+   2. PRÉPARATEUR D'ANNONCE
+   ================================================================ */
+var prepForm = { article: "", marque: "", categorie: "Vêtements", taille: "", couleur: "", matiere: "", etat: "Très bon état", defauts: "", mesures: "", prixSouhaite: "", comparables: [], photos: {} };
+var prepResult = null;   /* { title, description, suggestion } — session uniquement */
+var prepDraftId = null;
+
+function photoListFor(cat) { return PHOTO_LISTS[cat] || PHOTO_LISTS["default"]; }
+function readPrepForm() {
+  var g = function (id) { var el = $(id); return el ? el.value : ""; };
+  prepForm.article = g("prep-article").trim();
+  prepForm.marque = g("prep-marque").trim();
+  prepForm.categorie = g("prep-categorie") || "Vêtements";
+  prepForm.taille = g("prep-taille").trim();
+  prepForm.couleur = g("prep-couleur").trim();
+  prepForm.matiere = g("prep-matiere").trim();
+  prepForm.etat = g("prep-etat") || "Très bon état";
+  prepForm.defauts = g("prep-defauts").trim();
+  prepForm.mesures = g("prep-mesures").trim();
+  prepForm.prixSouhaite = g("prep-prix").trim();
+  var list = photoListFor(prepForm.categorie);
+  var photos = {};
+  list.forEach(function (item, i) {
+    var cb = $("prep-photo-" + i);
+    photos[item] = cb ? cb.checked : !!prepForm.photos[item];
+  });
+  prepForm.photos = photos;
+  var comps = [];
+  for (var i = 0; i < 5; i++) {
+    var p = parseEUR($("prep-comp-" + i) ? $("prep-comp-" + i).value : "");
+    var n = $("prep-comp-note-" + i) ? $("prep-comp-note-" + i).value.trim() : "";
+    if (p !== null && p > 0) comps.push({ prix: p, note: n });
+  }
+  prepForm.comparables = comps;
+}
+function restorePrepForm() {
+  var s = function (id, v) { var el = $(id); if (el) el.value = v; };
+  s("prep-article", prepForm.article); s("prep-marque", prepForm.marque);
+  s("prep-categorie", prepForm.categorie); s("prep-taille", prepForm.taille);
+  s("prep-couleur", prepForm.couleur); s("prep-matiere", prepForm.matiere);
+  s("prep-etat", prepForm.etat); s("prep-defauts", prepForm.defauts);
+  s("prep-mesures", prepForm.mesures); s("prep-prix", prepForm.prixSouhaite);
+  for (var i = 0; i < 5; i++) {
+    var c = prepForm.comparables[i];
+    s("prep-comp-" + i, c ? String(c.prix).replace(".", ",") : "");
+    s("prep-comp-note-" + i, c ? c.note : "");
+  }
+  renderPhotoChecklist();
+  renderPrepResult();
+}
+function renderPhotoChecklist() {
+  var box = $("prep-photos");
+  if (!box) return;
+  var list = photoListFor(prepForm.categorie);
+  var done = 0;
+  list.forEach(function (item) { if (prepForm.photos[item]) done++; });
+  box.innerHTML =
+    '<p class="small muted" style="margin:0 0 6px">' + done + ' / ' + list.length + ' photos cochées — prends-les à la lumière du jour, sans filtre.</p>' +
+    '<div class="progress" style="margin:0 0 8px"><i style="width:' + Math.round(done / list.length * 100) + '%"></i></div>' +
+    list.map(function (item, i) {
+      var checked = prepForm.photos[item] ? " checked" : "";
+      return '<label class="checkitem' + (prepForm.photos[item] ? " done" : "") + '"><input type="checkbox" id="prep-photo-' + i + '"' + checked + ' onchange="togglePhoto(' + i + ')"><span>' + esc(item) + '</span></label>';
+    }).join("");
+}
+function togglePhoto(i) {
+  var list = photoListFor(prepForm.categorie);
+  var item = list[i];
+  var cb = $("prep-photo-" + i);
+  prepForm.photos[item] = cb ? cb.checked : !prepForm.photos[item];
+  renderPhotoChecklist();
+}
+function onCategoryChange() {
+  readPrepForm();
+  renderPhotoChecklist();
+}
+function buildTitle(f) {
+  var t = "";
+  if (f.marque) t += f.marque;
+  if (f.article) t += (t ? " — " : "") + f.article;
+  if (f.taille) t += ", taille " + f.taille;
+  if (f.couleur) t += ", " + f.couleur;
+  if (f.etat) t += " — " + f.etat.toLowerCase();
+  return t.slice(0, 140);
+}
+function buildDescription(f) {
+  var lines = [];
+  var head = (f.article || "Article") + (f.marque ? " " + f.marque : "") + (f.couleur ? " — " + f.couleur : "") + (f.taille ? ", taille " + f.taille : "");
+  lines.push(head);
+  lines.push("");
+  lines.push("Description");
+  lines.push(f.article ? "À vendre : " + (f.article.charAt(0).toLowerCase() + f.article.slice(1)) + (f.marque ? " de la marque " + f.marque : "") + (f.couleur ? ", couleur " + f.couleur : "") + (f.taille ? ", taille " + f.taille : "") + "." : "Article d'occasion en bon état général.");
+  lines.push("");
+  lines.push("État");
+  var etat = f.etat || "Bon état";
+  if (f.defauts) lines.push(etat + ". Défauts à signaler : " + f.defauts);
+  else lines.push(etat + ". Aucun défaut visible, vérifié avant la mise en vente.");
+  lines.push("");
+  lines.push("Mesures");
+  lines.push(f.mesures ? f.mesures : "Mesures sur demande — n'hésite pas à me les demander.");
+  lines.push("");
+  lines.push("Marque : " + (f.marque || "Non précisée"));
+  lines.push("Matière : " + (f.matiere || "Non précisée"));
+  lines.push("Catégorie : " + (f.categorie || "—"));
+  lines.push("");
+  lines.push("Envoi");
+  lines.push("Envoi soigné sous 5 jours ouvrés maximum avec le bordereau prépayé Vinted, via le mode choisi à la commande (Vinted Go, Mondial Relay, Colissimo…). N'hésite pas si tu as une question.");
+  return lines.join("\n");
+}
+function priceSuggestion() {
+  var comps = prepForm.comparables.map(function (c) { return c.prix; });
+  if (comps.length === 0) {
+    return { text: "Pas assez de données — ajoute au moins un comparable vendu ci-dessus pour obtenir une suggestion. Aucun prix n'est inventé.", value: null };
+  }
+  var med = median(comps);
+  var sug = roundHalf(med);
+  var txt = "Suggestion : " + fmtEUR(sug) + " (médiane de " + comps.length + " comparable(s) vendu(s) que tu as saisi(s)). Tu reçois " + fmtEUR(sug) + " en entier — 0 € de frais vendeur.";
+  return { text: txt, value: sug };
+}
+function generateDraft() {
+  readPrepForm();
+  if (!prepForm.article) { showMsg("prep-error", "Renseigne au moins le nom de l'article."); return; }
+  var title = buildTitle(prepForm);
+  var desc = buildDescription(prepForm);
+  var sug = priceSuggestion();
+  prepResult = { title: title, description: desc, suggestion: sug };
+  hideMsg("prep-error");
+  audit("draft.generate", "Annonce générée : " + title + ".");
+  renderPrepResult();
+  var el = $("prep-result");
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function renderPrepResult() {
+  var box = $("prep-result-box");
+  if (!box) return;
+  if (!prepResult) { box.innerHTML = '<div class="empty">Remplis le formulaire puis clique sur « Générer le titre et la description ».</div>'; return; }
+  box.innerHTML =
+    '<label>Titre généré (' + prepResult.title.length + ' caractères)</label>' +
+    '<div class="outbox" id="prep-title-out">' + esc(prepResult.title) + '</div>' +
+    '<div class="btnrow"><button class="btn small" onclick="copyText(prepResult.title, this)">Copier le titre</button></div>' +
+    '<label style="margin-top:16px">Description générée</label>' +
+    '<div class="outbox" id="prep-desc-out">' + esc(prepResult.description) + '</div>' +
+    '<div class="btnrow"><button class="btn small" onclick="copyText(prepResult.description, this)">Copier la description</button></div>' +
+    '<label style="margin-top:16px">Prix suggéré</label>' +
+    '<p>' + esc(prepResult.suggestion.text) + '</p>';
+}
+function saveDraft() {
+  readPrepForm();
+  if (!prepForm.article) { showMsg("prep-error", "Renseigne au moins le nom de l'article avant d'enregistrer."); return; }
+  if (!prepResult) generateDraft();
+  var d = {
+    id: prepDraftId || uid("draft"),
+    article: prepForm.article, marque: prepForm.marque, categorie: prepForm.categorie,
+    taille: prepForm.taille, couleur: prepForm.couleur, matiere: prepForm.matiere,
+    etat: prepForm.etat, defauts: prepForm.defauts, mesures: prepForm.mesures,
+    prixSouhaite: prepForm.prixSouhaite, comparables: prepForm.comparables,
+    photos: prepForm.photos, title: prepResult ? prepResult.title : "",
+    description: prepResult ? prepResult.description : "",
+    suggestion: prepResult ? prepResult.suggestion.value : null,
+    status: "BROUILLON", createdAt: Date.now(), updatedAt: Date.now()
+  };
+  var found = false;
+  for (var i = 0; i < state.drafts.length; i++) {
+    if (state.drafts[i].id === d.id) { state.drafts[i] = d; found = true; }
+  }
+  if (!found) state.drafts.push(d);
+  prepDraftId = d.id;
+  audit("draft.save", "Brouillon enregistré : " + d.title + ".");
+  saveState().then(function () {
+    showMsg("prep-ok", "Brouillon enregistré. Il reste dans cet outil jusqu'à ce que tu le publies toi-même dans l'appli Vinted.");
+    render();
+  });
+}
+function loadDraft(id) {
+  var d = null;
+  state.drafts.forEach(function (x) { if (x.id === id) d = x; });
+  if (!d) return;
+  prepForm = {
+    article: d.article || "", marque: d.marque || "", categorie: d.categorie || "Vêtements",
+    taille: d.taille || "", couleur: d.couleur || "", matiere: d.matiere || "",
+    etat: d.etat || "Très bon état", defauts: d.defauts || "", mesures: d.mesures || "",
+    prixSouhaite: d.prixSouhaite || "", comparables: d.comparables || [], photos: d.photos || {}
+  };
+  prepResult = { title: d.title || "", description: d.description || "", suggestion: { text: d.suggestion !== null && d.suggestion !== undefined ? "Suggestion enregistrée : " + fmtEUR(d.suggestion) + "." : "Pas assez de données au moment de l'enregistrement.", value: d.suggestion } };
+  prepDraftId = d.id;
+  render();
+  var el = $("prep-form-top");
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function deleteDraft(id) {
+  var d = null;
+  state.drafts.forEach(function (x) { if (x.id === id) d = x; });
+  if (!d) return;
+  if (!confirm("Supprimer ce brouillon (« " + d.title + " ») ?")) return;
+  state.drafts = state.drafts.filter(function (x) { return x.id !== id; });
+  if (prepDraftId === id) { prepDraftId = null; prepResult = null; }
+  audit("draft.delete", "Brouillon supprimé : " + d.title + ".");
+  saveState().then(function () { render(); });
+}
+function markDraftPublished(id) {
+  var d = null;
+  state.drafts.forEach(function (x) { if (x.id === id) d = x; });
+  if (!d) return;
+  d.status = "PUBLIEE_MANUELLE";
+  d.updatedAt = Date.now();
+  audit("draft.published_manual", "Brouillon marqué publié dans l'appli : " + d.title + ".");
+  saveState().then(function () { render(); });
+}
+function newDraft() {
+  prepForm = { article: "", marque: "", categorie: "Vêtements", taille: "", couleur: "", matiere: "", etat: "Très bon état", defauts: "", mesures: "", prixSouhaite: "", comparables: [], photos: {} };
+  prepResult = null; prepDraftId = null;
+  render();
+}
+function renderPreparateur() {
+  var draftsHtml;
+  if (state.drafts.length === 0) {
+    draftsHtml = '<div class="empty">Aucun brouillon pour le moment. Le premier se crée juste au-dessus.</div>';
+  } else {
+    draftsHtml = '<div class="tablewrap"><table><thead><tr><th>Article</th><th>Titre généré</th><th>Prix suggéré</th><th>Statut</th><th>Actions</th></tr></thead><tbody>' +
+      state.drafts.map(function (d) {
+        return "<tr><td><b>" + esc(d.article) + "</b><br><span class='muted small'>" + esc(d.categorie) + " · " + esc(d.etat || "") + "</span></td>" +
+          "<td>" + esc(d.title || "—") + "</td>" +
+          "<td>" + (d.suggestion !== null && d.suggestion !== undefined ? fmtEUR(d.suggestion) : "—") + "</td>" +
+          "<td>" + statusBadge(d.status) + "</td>" +
+          "<td>" +
+            '<button class="btn ghost small" onclick="loadDraft(\'' + d.id + '\')">Charger</button> ' +
+            (d.status !== "PUBLIEE_MANUELLE" ? '<button class="btn ghost small" onclick="markDraftPublished(\'' + d.id + '\')">Publiée dans l\u2019appli</button> ' : "") +
+            '<button class="btn ghost small" onclick="deleteDraft(\'' + d.id + '\')">Supprimer</button>' +
+          "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+  }
+  var compRows = "";
+  for (var i = 0; i < 5; i++) {
+    compRows += '<div style="display:grid;grid-template-columns:110px 1fr;gap:8px;margin-bottom:8px">' +
+      '<input type="text" id="prep-comp-' + i + '" inputmode="decimal" placeholder="ex. 12,50">' +
+      '<input type="text" id="prep-comp-note-' + i + '" placeholder="ex. même modèle vendu en novembre">' +
+      '</div>';
+  }
+  return '' +
+  '<div class="page-head"><span class="kicker">01 — Préparer</span><h1>Nouvelle annonce</h1><p>Remplis, génère, copie dans l\u2019appli Vinted. Rien n\u2019est publié d\u2019ici.</p></div>' +
+  PREP_BANNER +
+  '<div class="card" id="prep-form-top"><h2>L\u2019article</h2>' +
+    '<div id="prep-error" class="error hidden"></div>' +
+    '<div id="prep-ok" class="success hidden"></div>' +
+    '<div class="grid two">' +
+      '<div>' +
+        '<label for="prep-article">Article *</label><input type="text" id="prep-article" placeholder="ex. Sweat à capuche">' +
+        '<label for="prep-marque">Marque</label><input type="text" id="prep-marque" placeholder="ex. The North Face">' +
+        '<label for="prep-categorie">Catégorie</label><select id="prep-categorie" onchange="onCategoryChange()">' +
+          CATEGORIES.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join("") + '</select>' +
+        '<label for="prep-taille">Taille</label><input type="text" id="prep-taille" placeholder="ex. M, 42, TU">' +
+        '<label for="prep-couleur">Couleur</label><input type="text" id="prep-couleur" placeholder="ex. Noir">' +
+        '<label for="prep-matiere">Matière</label><input type="text" id="prep-matiere" placeholder="ex. Coton 80 %, polyester 20 %">' +
+        '<label for="prep-etat">État</label><select id="prep-etat">' +
+          ETATS.map(function (e) { return '<option value="' + esc(e) + '">' + esc(e) + '</option>'; }).join("") + '</select>' +
+      '</div>' +
+      '<div>' +
+        '<label for="prep-defauts">Défauts (sois honnête — ça évite les retours)</label><textarea id="prep-defauts" placeholder="ex. petite tache sur la manche gauche, fermeture un peu dure"></textarea>' +
+        '<label for="prep-mesures">Mesures</label><textarea id="prep-mesures" placeholder="ex. longueur 68 cm, largeur épaules 46 cm, manches 62 cm"></textarea>' +
+        '<label for="prep-prix">Prix souhaité (€)</label><input type="text" id="prep-prix" inputmode="decimal" placeholder="ex. 12">' +
+        '<p class="hint">Tu reçois le prix affiché en entier — 0 € de frais vendeur [VÉRIFIÉ].</p>' +
+        '<label>Comparables vendus (prix + note) — pour la suggestion de prix</label>' +
+        compRows +
+        '<p class="hint">Saisis des prix d\u2019articles similaires vraiment vendus. Sans comparable, l\u2019outil dit « pas assez de données » au lieu d\u2019inventer un prix.</p>' +
+      '</div>' +
+    '</div>' +
+    '<div class="btnrow"><button class="btn" onclick="generateDraft()">Générer le titre et la description</button>' +
+    '<button class="btn ghost" onclick="saveDraft()">Enregistrer le brouillon</button>' +
+    '<button class="btn ghost" onclick="newDraft()">Nouvel article</button></div>' +
+  '</div>' +
+  '<div class="grid two">' +
+    '<div class="card"><h2>Check-list photos</h2><div id="prep-photos"></div></div>' +
+    '<div class="card" id="prep-result"><h2>Titre, description et prix</h2><div id="prep-result-box"></div></div>' +
+  '</div>' +
+  '<div class="card"><h2>Brouillons (' + state.drafts.length + ')</h2>' + draftsHtml + '</div>';
+}
+
+/* ================================================================
+   3. AIDE AUX OFFRES
+   ================================================================ */
+var offerForm = { prix: "", offre: "" };
+
+function renderOffres() {
+  var pending = state.offers.filter(function (o) { return o.status === "EN_ATTENTE"; });
+  var rows;
+  if (state.offers.length === 0) {
+    rows = '<div class="empty">Aucune offre enregistrée.</div>';
+  } else {
+    rows = '<div class="tablewrap"><table><thead><tr><th>Article</th><th>Prix affiché</th><th>Offre reçue</th><th>Acheteur</th><th>Remise</th><th>Statut</th><th>Actions</th></tr></thead><tbody>' +
+      state.offers.map(function (o) {
+        var remise = (o.prixAffiche !== null && o.offre !== null && o.prixAffiche > 0)
+          ? ((1 - o.offre / o.prixAffiche) * 100).toFixed(1).replace(".", ",") + " %"
+          : "—";
+        return "<tr><td><b>" + esc(o.article) + "</b></td>" +
+          "<td>" + (o.prixAffiche !== null ? fmtEUR(o.prixAffiche) : "<span class='muted'>inconnu</span>") + "</td>" +
+          "<td><b>" + fmtEUR(o.offre) + "</b></td>" +
+          "<td>" + esc(o.acheteur || "inconnu") + "</td>" +
+          "<td>" + remise + "</td>" +
+          "<td>" + statusBadge(o.status) + "</td>" +
+          "<td>" +
+            (o.status === "EN_ATTENTE"
+              ? '<button class="btn ghost small" onclick="fillOfferCalc(' + (o.prixAffiche === null ? "null" : o.prixAffiche) + ', ' + o.offre + ')">Calculer</button> ' +
+                '<button class="btn ghost small" onclick="decideOffer(\'' + o.id + '\', \'ACCEPTEE\')">Accepter</button> ' +
+                '<button class="btn ghost small" onclick="decideOffer(\'' + o.id + '\', \'REFUSEE\')">Refuser</button>'
+              : '<span class="muted small">Traitée</span>') +
+          "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+  }
+  return '' +
+  '<div class="page-head"><span class="kicker">01 — Préparer</span><h1>Aide aux offres</h1><p>Tu saisis le prix affiché et l\u2019offre reçue — l\u2019outil calcule la remise et te propose une contre-offre et un message.</p></div>' +
+  PREP_BANNER +
+  '<div class="grid two">' +
+    '<div class="card"><h2>Calculer une contre-offre</h2>' +
+      '<label for="off-prix">Prix affiché (€)</label><input type="text" id="off-prix" inputmode="decimal" placeholder="ex. 10,99">' +
+      '<label for="off-offre">Offre reçue (€)</label><input type="text" id="off-offre" inputmode="decimal" placeholder="ex. 7">' +
+      '<div class="btnrow"><button class="btn" onclick="calcOffer()">Calculer</button></div>' +
+      '<div id="off-result" style="margin-top:14px"></div>' +
+    '</div>' +
+    '<div class="card"><h2>Comment répondre</h2>' +
+      '<p>Une contre-offre à <b>−10 %</b> du prix affiché est un bon point de départ : elle montre que tu bouges sans brader l\u2019article. En dessous de −30 %, l\u2019acheteur négocie souvent encore — accepte seulement si tu veux vraiment t\u2019en débarrasser vite.</p>' +
+      '<p class="small muted">Conseil : ne réponds jamais à chaud. Une offre à −36 % comme celle sur le Pull noir (7 € pour 10,99 €) mérite une contre-offre, pas un refus sec.</p>' +
+      '<h3 style="margin-top:16px">Message type de contre-offre</h3>' +
+      '<div class="outbox">Bonjour, merci pour ton offre ! Je peux te proposer [montant] € pour cet article, c\u2019est le plus bas que je puisse faire. Dis-moi si ça te va.</div>' +
+      '<div class="btnrow"><button class="btn ghost small" onclick="copyText(this.parentElement.previousElementSibling.textContent, this)">Copier ce message</button></div>' +
+    '</div>' +
+  '</div>' +
+  '<div class="card"><h2>Offres reçues (' + pending.length + ' en attente)</h2>' + rows + '</div>';
+}
+function fillOfferCalc(prix, offre) {
+  offerForm.prix = prix === null ? "" : String(prix).replace(".", ",");
+  offerForm.offre = String(offre).replace(".", ",");
+  var p = $("off-prix"); if (p) p.value = offerForm.prix;
+  var o = $("off-offre"); if (o) o.value = offerForm.offre;
+  calcOffer();
+  var el = $("off-result");
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function calcOffer() {
+  var prix = parseEUR($("off-prix") ? $("off-prix").value : "");
+  var offre = parseEUR($("off-offre") ? $("off-offre").value : "");
+  var box = $("off-result");
+  if (!box) return;
+  offerForm.prix = $("off-prix") ? $("off-prix").value : "";
+  offerForm.offre = $("off-offre") ? $("off-offre").value : "";
+  if (prix === null || prix <= 0 || offre === null || offre <= 0) {
+    box.innerHTML = '<div class="error">Saisis un prix affiché et une offre valides (en euros).</div>';
+    return;
+  }
+  var remise = (1 - offre / prix) * 100;
+  var contre = Math.max(offre, roundHalf(prix * 0.9));
+  if (contre >= prix) contre = roundHalf(prix * 0.95);
+  var msg;
+  if (offre >= prix * 0.95) {
+    msg = "L'offre est très proche de ton prix affiché : tu peux l'accepter telle quelle, ou proposer " + fmtEUR(contre) + " pour garder une petite marge de négociation.";
+  } else {
+    msg = "Contre-offre suggérée : " + fmtEUR(contre) + " (soit −" + ((1 - contre / prix) * 100).toFixed(0) + " % du prix affiché).";
+  }
+  var text = "Bonjour, merci pour ton offre de " + fmtEUR(offre) + " ! Je peux te proposer " + fmtEUR(contre) + " pour cet article, c'est le plus bas que je puisse faire. Dis-moi si ça te va.";
+  box.innerHTML =
+    '<dl>' +
+    '<div class="rowline"><dt>Remise demandée</dt><dd>' + remise.toFixed(1).replace(".", ",") + " %</dd></div>" +
+    '<div class="rowline"><dt>Contre-offre suggérée</dt><dd>' + fmtEUR(contre) + '</dd></div>' +
+    '<div class="rowline"><dt>Tu recevrais</dt><dd>' + fmtEUR(contre) + ' (0 € de frais vendeur)</dd></div>' +
+    '</dl>' +
+    '<p style="margin-top:10px">' + esc(msg) + '</p>' +
+    '<label style="margin-top:12px">Message à envoyer</label>' +
+    '<div class="outbox">' + esc(text) + '</div>' +
+    '<div class="btnrow"><button class="btn small" onclick="copyText(this.parentElement.previousElementSibling.textContent, this)">Copier le message</button></div>';
+}
+function decideOffer(id, decision) {
+  var o = null;
+  state.offers.forEach(function (x) { if (x.id === id) o = x; });
+  if (!o) return;
+  o.status = decision;
+  audit("offers." + (decision === "ACCEPTEE" ? "accept" : "reject"), o.article + " : offre de " + fmtEUR(o.offre) + " " + (decision === "ACCEPTEE" ? "acceptée" : "refusée") + ".");
+  saveState().then(function () { render(); });
+}
+
+/* ================================================================
+   4. VENTES
+   ================================================================ */
+function renderVentes() {
+  var totalVendu = 0, totalEncaisse = 0;
+  state.sales.forEach(function (s) {
+    totalVendu += (s.prix || 0);
+    if (s.status === "ENCAISSE") totalEncaisse += (s.prix || 0);
+  });
+  var rows;
+  if (state.sales.length === 0) {
+    rows = '<div class="empty">Aucune vente enregistrée.</div>';
+  } else {
+    rows = '<div class="tablewrap"><table><thead><tr><th>Article</th><th>Acheteur</th><th>Prix</th><th>Statut</th><th>Suivi</th><th>À envoyer avant le</th><th>Livraison estimée</th><th>Actions</th></tr></thead><tbody>' +
+      state.sales.map(function (s) {
+        var dl = s.status === "VENDU" ? shipDeadline(s.dateVente) : null;
+        return "<tr><td><b>" + esc(s.article) + "</b>" + (s.note ? "<br><span class='muted small'>" + esc(s.note) + "</span>" : "") + "</td>" +
+          "<td>" + esc(s.acheteur || "—") + "</td>" +
+          "<td>" + fmtEUR(s.prix) + "</td>" +
+          "<td><select onchange=\"setSaleStatus('" + s.id + "', this.value)\">" +
+            SALE_STATUSES.map(function (st) {
+              return '<option value="' + st + '"' + (s.status === st ? " selected" : "") + '>' + SALE_STATUS_LABELS[st] + '</option>';
+            }).join("") + "</select></td>" +
+          "<td>" + esc(s.suivi || "—") + (s.transporteur ? "<br><span class='muted small'>" + esc(s.transporteur) + "</span>" : "") + "</td>" +
+          "<td>" + (dl ? "<b>" + fmtDateShort(dl) + "</b>" : "—") + "</td>" +
+          "<td>" + esc(s.livraisonEstimee || "—") + "</td>" +
+          "<td><button class='btn ghost small' onclick='deleteSale(\"" + s.id + "\")'>Supprimer</button></td></tr>";
+      }).join("") + "</tbody></table></div>";
+  }
+  return '' +
+  '<div class="page-head"><span class="kicker">02 — Suivi</span><h1>Ventes</h1><p>Suivi de tes ventes Vinted : statuts, envois, délais, encaissement. Tu reçois le prix affiché en entier — 0 € de frais vendeur [VÉRIFIÉ].</p></div>' +
+  '<div class="strip">' +
+    '<div class="cell"><span class="kicker">Ventes</span><div class="kpi">' + state.sales.length + '</div></div>' +
+    '<div class="cell"><span class="kicker">Total vendu</span><div class="kpi">' + fmtEUR(totalVendu) + '</div></div>' +
+    '<div class="cell"><span class="kicker">Encaissé</span><div class="kpi">' + fmtEUR(totalEncaisse) + '</div><div class="small muted" style="margin-top:6px">Paiement 2 jours après finalisation</div></div>' +
+    '<div class="cell"><span class="kicker">En cours</span><div class="kpi">' + state.sales.filter(function (s) { return s.status !== "ENCAISSE" && s.status !== "LIVRE"; }).length + '</div></div>' +
+  '</div>' +
+  '<div class="card"><h2>Toutes les ventes</h2>' + rows +
+    '<p class="small muted" style="margin-top:10px">Date limite d\u2019envoi : 5 jours ouvrés après la vente, sinon la commande est annulée automatiquement [VÉRIFIÉ — centre d\u2019aide Vinted].</p></div>' +
+  '<div class="card"><h2>Ajouter une vente</h2>' +
+    '<div class="grid two"><div>' +
+      '<label for="sale-article">Article</label><input type="text" id="sale-article" placeholder="ex. Pull noir">' +
+      '<label for="sale-prix">Prix (€)</label><input type="text" id="sale-prix" inputmode="decimal" placeholder="ex. 10,99">' +
+      '<label for="sale-acheteur">Acheteur</label><input type="text" id="sale-acheteur" placeholder="ex. bramu.vt">' +
+      '<label for="sale-date">Date de vente</label><input type="date" id="sale-date">' +
+    '</div><div>' +
+      '<label for="sale-suivi">N° de suivi</label><input type="text" id="sale-suivi" placeholder="ex. 1796…">' +
+      '<label for="sale-transporteur">Transporteur</label><input type="text" id="sale-transporteur" placeholder="ex. Vinted Go">' +
+      '<label for="sale-livraison">Livraison estimée</label><input type="text" id="sale-livraison" placeholder="ex. 16–18/12/2026">' +
+      '<label for="sale-statut">Statut</label><select id="sale-statut">' +
+        SALE_STATUSES.map(function (st) { return '<option value="' + st + '">' + SALE_STATUS_LABELS[st] + '</option>'; }).join("") + '</select>' +
+    '</div></div>' +
+    '<div id="sale-error" class="error hidden"></div>' +
+    '<div class="btnrow"><button class="btn" onclick="addSale()">Ajouter la vente</button></div>' +
+  '</div>';
+}
+function setSaleStatus(id, status) {
+  var s = null;
+  state.sales.forEach(function (x) { if (x.id === id) s = x; });
+  if (!s) return;
+  s.status = status;
+  audit("sales.status", s.article + " → " + SALE_STATUS_LABELS[status] + ".");
+  saveState().then(function () { render(); });
+}
+function deleteSale(id) {
+  var s = null;
+  state.sales.forEach(function (x) { if (x.id === id) s = x; });
+  if (!s) return;
+  if (!confirm("Supprimer cette vente (« " + s.article + " ») du suivi ?")) return;
+  state.sales = state.sales.filter(function (x) { return x.id !== id; });
+  audit("sales.delete", "Vente supprimée : " + s.article + ".");
+  saveState().then(function () { render(); });
+}
+function addSale() {
+  var article = ($("sale-article").value || "").trim();
+  var prix = parseEUR($("sale-prix").value);
+  var acheteur = ($("sale-acheteur").value || "").trim();
+  var dateVente = $("sale-date").value || "";
+  var suivi = ($("sale-suivi").value || "").trim();
+  var transporteur = ($("sale-transporteur").value || "").trim();
+  var livraison = ($("sale-livraison").value || "").trim();
+  var statut = $("sale-statut").value || "VENDU";
+  hideMsg("sale-error");
+  if (!article) { showMsg("sale-error", "Renseigne le nom de l'article."); return; }
+  if (prix === null || prix <= 0) { showMsg("sale-error", "Renseigne un prix valide en euros."); return; }
+  state.sales.push({
+    id: uid("sale"), article: article, prix: prix, acheteur: acheteur,
+    suivi: suivi, transporteur: transporteur, status: statut,
+    dateVente: dateVente, livraisonEstimee: livraison, note: "",
+    createdAt: Date.now()
+  });
+  audit("sales.add", "Vente ajoutée : " + article + " (" + fmtEUR(prix) + ").");
+  saveState().then(function () { render(); });
+}
+
+/* ================================================================
+   5. RÉPONSES TYPES
+   ================================================================ */
+function renderMessages() {
+  var cards = MSG_TEMPLATES.map(function (t) {
+    return '<div class="card"><h2>' + esc(t.title) + '</h2>' +
+      '<div class="outbox">' + esc(t.text) + '</div>' +
+      '<div class="btnrow"><button class="btn small" onclick="copyText(this.parentElement.previousElementSibling.textContent, this)">Copier ce message</button></div>' +
+      '<p class="hint">Remplace [article], [taille], [montant] et [état] avant d\u2019envoyer.</p></div>';
+  }).join("");
+  return '' +
+  '<div class="page-head"><span class="kicker">02 — Suivi</span><h1>Réponses types</h1><p>Des messages en français naturel, prêts à copier dans la conversation Vinted. Tu les adaptes à chaque acheteur — jamais d\u2019envoi automatique.</p></div>' +
+  PREP_BANNER +
+  '<div class="grid two">' + cards + '</div>';
+}
+
+/* ================================================================
+   6. RÉGLAGES
+   ================================================================ */
+function renderReglages() {
+  return '' +
+  '<div class="page-head"><span class="kicker">03 — Système</span><h1>Réglages</h1><p>Règles vendeur Vinted et données locales.</p></div>' +
+  '<div class="card"><h2>Règles vendeur Vinted France [VÉRIFIÉ]</h2>' +
+    '<p class="small muted">Sources : centre d\u2019aide Vinted (vinted.fr/help) et tarifs Vinted, mise à jour du 05/10/2026.</p><dl>' +
+    '<div class="rowline"><dt>Frais de vente (compte standard)</dt><dd>0 € — mise en ligne gratuite</dd></div>' +
+    '<div class="rowline"><dt>Ce que tu reçois</dt><dd>le prix affiché en entier</dd></div>' +
+    '<div class="rowline"><dt>Frais Vinted (payés par l\u2019acheteur)</dt><dd>généralement 5 % + 0,70 €</dd></div>' +
+    '<div class="rowline"><dt>Frais de port</dt><dd>payés par l\u2019acheteur</dd></div>' +
+    '<div class="rowline"><dt>Délai d\u2019envoi</dt><dd>5 jours ouvrés, sinon annulation</dd></div>' +
+    '<div class="rowline"><dt>Paiement sur le porte-monnaie</dt><dd>2 jours après finalisation</dd></div>' +
+    '<div class="rowline"><dt>Virement vers ta banque</dt><dd>jusqu\u2019à 5 jours ouvrés, sans frais annoncés</dd></div>' +
+    '<div class="rowline"><dt>Modes d\u2019envoi</dt><dd>Vinted Go, Mondial Relay, Chronopost Shop2Shop, Colissimo, DHL Express</dd></div>' +
+    '</dl>' +
+    '<p class="small muted" style="margin-top:10px">Rappel : les CGU Vinted interdisent les bots et les outils externes. Cet outil ne se connecte jamais à Vinted — il prépare seulement, tu publies dans l\u2019appli.</p></div>' +
+  '<div class="card"><h2>Données locales</h2>' +
+    '<dl>' +
+    '<div class="rowline"><dt>Brouillons</dt><dd>' + state.drafts.length + '</dd></div>' +
+    '<div class="rowline"><dt>Offres</dt><dd>' + state.offers.length + '</dd></div>' +
+    '<div class="rowline"><dt>Ventes</dt><dd>' + state.sales.length + '</dd></div>' +
+    '<div class="rowline"><dt>Stockage</dt><dd>localStorage, chiffré (AES-GCM)</dd></div>' +
+    '</dl>' +
+    '<div class="btnrow">' +
+      '<button class="btn ghost" onclick="exportData()">Exporter mes données (JSON)</button>' +
+      '<button class="btn ghost" onclick="lockNow()">Verrouiller l\u2019outil</button>' +
+      '<button class="btn danger" onclick="resetAll(event)">Effacer toutes les données</button>' +
+    '</div></div>';
+}
+function exportData() {
+  var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "assistant-vinted-sauvegarde.json";
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); document.body.removeChild(a); }, 500);
+  audit("data.export", "Sauvegarde JSON exportée.");
+  saveState();
+}
+
+/* ================================================================
+   Démarrage
+   ================================================================ */
+window.addEventListener("DOMContentLoaded", function () {
+  var metaRaw = null;
+  try { metaRaw = localStorage.getItem(LS_META); } catch (e) {}
+  if (!metaRaw) {
+    showLockScreen("setup");
+  } else {
+    showLockScreen("unlock");
+  }
+});
+</script>
+</body>
+</html>
