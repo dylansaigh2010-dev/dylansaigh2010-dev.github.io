@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>EtsyDesk — Poste de travail Etsy</title>
+<style>
+  :root{
+    /* Direction reprise de SnipeDesk (acceptée par Taous) : poste de travail privé,
+       précision d'un terminal — encre presque noire, filets fins, UN seul accent
+       signal (lime). Pas de dégradé, pas de verre, pas d'emoji. */
+    --bg:#0A0B0E; --panel:#101116; --panel2:#15161D; --hair:#1F222B; --hair2:#2A2D38;
+    --text:#F2F3F5; --muted:#8B8E98; --accent:#C6F135; --accent-ink:#0A0B0E;
+    --green:rgba(74,222,128,.14); --green-t:#4ADE80; --red:rgba(248,113,113,.14); --red-t:#F87171;
+    --amber:rgba(251,191,36,.14); --amber-t:#FBBF24; --blue:rgba(255,255,255,.07); --blue-t:#D1D5DB;
+    --gray:rgba(255,255,255,.07); --gray-t:#D1D5DB;
+    --warn-bg:rgba(251,191,36,.07); --warn-border:#B45309;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  ::selection{background:var(--accent); color:var(--accent-ink)}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:15px; line-height:1.55; min-height:100vh;
+    font-variant-numeric:tabular-nums;
+  }
+  h1{font-size:28px;margin:0 0 4px 0;letter-spacing:-.03em;font-weight:800}
+  h2{font-size:17px;margin:0 0 10px 0;font-weight:800;letter-spacing:-.01em}
+  h3{font-size:15px;margin:0 0 8px 0;font-weight:700}
+  p{margin:0 0 10px 0}
+  a{color:var(--text); text-decoration:underline; text-underline-offset:2px}
+  a:hover{color:var(--accent)}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+  .kicker{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  /* ---------- barre latérale ---------- */
+  #app{display:flex; min-height:100vh}
+  .sidebar{
+    width:248px; flex-shrink:0; background:var(--bg); border-right:1px solid var(--hair);
+    padding:20px 14px 16px; display:flex; flex-direction:column; gap:22px;
+    position:sticky; top:0; height:100vh;
+  }
+  .brand{display:flex; align-items:center; gap:10px; padding:0 6px}
+  .brand-mark{width:30px;height:30px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .brand-mark svg{width:18px;height:18px}
+  .logo{font-size:18px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+  .logo span{color:var(--muted); font-weight:600}
+  .navgroup{display:flex; flex-direction:column; gap:2px}
+  .navgroup .kicker{padding:0 12px 6px}
+  .sidenav{display:flex; flex-direction:column; gap:14px; flex:1; overflow-y:auto}
+  .sidenav a{
+    color:var(--muted); text-decoration:none; padding:8px 12px; border-radius:8px;
+    font-size:14px; font-weight:600; white-space:nowrap; display:flex; align-items:center; gap:10px;
+    border-left:2px solid transparent;
+  }
+  .sidenav a svg{width:16px;height:16px;flex-shrink:0;opacity:.85}
+  .sidenav a:hover{color:var(--text); background:rgba(255,255,255,.04)}
+  .sidenav a.active{color:var(--text); background:rgba(198,241,53,.08); border-left-color:var(--accent)}
+  .sidenav a.active svg{color:var(--accent); opacity:1}
+  .side-foot{border-top:1px solid var(--hair); padding-top:12px; display:flex; flex-direction:column; gap:4px}
+  .main{flex:1; min-width:0; display:flex; flex-direction:column}
+  .slimbar{
+    position:sticky; top:0; z-index:50;
+    background:var(--bg); border-bottom:1px solid var(--hair);
+    display:flex; align-items:center; gap:12px; padding:0 24px; height:52px;
+  }
+  .slimbar .crumb{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .slimbar .crumb b{color:var(--text); font-weight:700}
+  .slimbar .spacer{flex:1}
+  /* ---------- mise en page ---------- */
+  .container{max-width:1160px; width:100%; margin:0 auto; padding:28px 24px 64px}
+  .page-head{margin-bottom:20px}
+  .page-head p{color:var(--muted); margin:0}
+  .page-head .kicker{display:block; margin-bottom:8px}
+  .grid{display:grid; gap:16px}
+  .grid.two{grid-template-columns:7fr 5fr}
+  .grid > *{min-width:0}
+  .card{
+    background:var(--panel); border:1px solid var(--hair); border-radius:10px;
+    padding:20px 22px; margin-bottom:16px; min-width:0;
+  }
+  .card.tight{padding:14px 16px}
+  .card h2{border-bottom:1px solid var(--hair); padding-bottom:10px}
+  .rowline{display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid var(--hair)}
+  .rowline:last-child{border-bottom:none}
+  .rowline dt{color:var(--muted)}
+  .rowline dd{margin:0; text-align:right; font-weight:600}
+  .kpi{font-size:28px; font-weight:800; line-height:1.1; letter-spacing:-.02em}
+  .kpi-label{color:var(--muted); font-size:13px}
+  /* ---------- bandeau de statut + chiffres (Console) ---------- */
+  .strip{
+    background:var(--panel); border:1px solid var(--hair); border-radius:10px;
+    display:grid; grid-template-columns:repeat(4,1fr); margin-bottom:16px; overflow:hidden;
+  }
+  .strip .cell{padding:16px 20px; border-right:1px solid var(--hair)}
+  .strip .cell:last-child{border-right:none}
+  .strip .cell .kicker{display:block; margin-bottom:6px}
+  .strip .cell .value{font-size:16px; font-weight:700}
+  .progress{height:6px; background:var(--hair); border-radius:999px; margin-top:10px; overflow:hidden}
+  .progress > i{display:block; height:100%; background:var(--accent); border-radius:999px}
+  /* ---------- badges, boutons, formulaires ---------- */
+  .badge{
+    display:inline-block; border-radius:6px; padding:2px 8px;
+    font-size:12px; font-weight:700; white-space:nowrap;
+  }
+  .badge.green{background:var(--green); color:var(--green-t)}
+  .badge.red{background:var(--red); color:var(--red-t)}
+  .badge.amber{background:var(--amber); color:var(--amber-t)}
+  .badge.blue{background:var(--blue); color:var(--blue-t)}
+  .badge.gray{background:var(--gray); color:var(--gray-t)}
+  .btn{
+    display:inline-block; border:1px solid transparent; border-radius:8px;
+    background:var(--accent); color:var(--accent-ink); font-weight:800; font-size:14px;
+    padding:9px 16px; cursor:pointer; text-decoration:none; font-family:inherit;
+    transition:filter .16s ease;
+  }
+  .btn:hover{filter:brightness(1.08)}
+  .btn:disabled{background:#1A1B21; color:#52525B; cursor:not-allowed}
+  .btn.ghost{background:transparent; border-color:var(--hair2); color:var(--text)}
+  .btn.ghost:hover{background:rgba(255,255,255,.04); filter:none}
+  .btn.danger{background:#E5484D; color:#fff}
+  .btn.danger:hover{background:#D13438; filter:none}
+  .btn.small{padding:6px 10px; font-size:13px}
+  .btnrow{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+  label{display:block; font-size:13px; font-weight:600; color:var(--muted); margin:12px 0 4px}
+  label:first-child{margin-top:0}
+  input[type=text],input[type=password],input[type=number],select,textarea{
+    width:100%; background:var(--bg); border:1px solid var(--hair2); border-radius:8px;
+    color:var(--text); padding:9px 11px; font-size:14px; font-family:inherit;
+  }
+  input:focus,select:focus,textarea:focus{outline:none; border-color:var(--accent)}
+  textarea{min-height:70px; resize:vertical}
+  .hint{font-size:12px; color:var(--muted); margin-top:4px}
+  .counter{font-size:12px; color:var(--muted); text-align:right}
+  .counter.over{color:#F87171; font-weight:700}
+  .checkline{display:flex; gap:10px; align-items:flex-start; padding:8px 0; border-bottom:1px solid var(--hair)}
+  .checkline:last-child{border-bottom:none}
+  .checkline input{width:auto; margin-top:3px; accent-color:var(--accent)}
+  /* ---------- tableaux ---------- */
+  .tablewrap{overflow-x:auto; min-width:0}
+  table{width:100%; border-collapse:collapse; font-size:14px}
+  th{border-bottom:1px solid var(--hair); padding:8px; text-align:left; color:var(--text); font-weight:700; white-space:nowrap}
+  td{border-bottom:1px solid var(--hair); padding:8px; vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .empty{color:var(--muted); padding:14px 4px}
+  /* ---------- bandeaux ---------- */
+  .banner{
+    border-radius:10px; padding:14px 18px; margin-bottom:16px;
+    border:1px solid var(--warn-border); background:var(--warn-bg);
+  }
+  .banner b{font-size:15px}
+  .banner.info{background:rgba(255,255,255,.04); border-color:var(--hair2)}
+  .banner.ok{background:rgba(74,222,128,.08); border-color:#15803D}
+  .banner.danger{background:rgba(248,113,113,.08); border-color:#991B1B}
+  .banner p{margin:4px 0 0}
+  /* ---------- écran de verrouillage ---------- */
+  .lockwrap{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px}
+  .lockcard{
+    width:100%; max-width:440px; background:var(--panel); border:1px solid var(--hair);
+    border-radius:12px; padding:28px 26px;
+  }
+  .lockcard h1{text-align:center}
+  .lockcard .sub{text-align:center; color:var(--muted); margin-bottom:18px}
+  .error{
+    background:rgba(248,113,113,.10); border:1px solid rgba(248,113,113,.4); color:#FCA5A5;
+    border-radius:8px; padding:10px 12px; margin:10px 0; font-size:14px;
+  }
+  .success{
+    background:rgba(74,222,128,.10); border:1px solid rgba(74,222,128,.4); color:#86EFAC;
+    border-radius:8px; padding:10px 12px; margin:10px 0; font-size:14px;
+  }
+  .qa-pass{color:#4ADE80; font-weight:700}
+  .qa-fail{color:#F87171; font-weight:700}
+  .hidden{display:none !important}
+  footer{color:var(--muted); font-size:12px; text-align:center; padding:20px; line-height:1.7}
+  @media (max-width:720px){
+    .grid.two{grid-template-columns:1fr}
+    h1{font-size:22px}
+    .container{padding:18px 14px 48px}
+    /* Tout sur le côté, rien en haut : rail d'icônes fixe à gauche */
+    .sidebar{
+      position:fixed; left:0; top:0; z-index:60; width:60px; height:100vh;
+      flex-direction:column; align-items:center; padding:14px 0; gap:16px;
+      border-right:1px solid var(--hair); border-bottom:none;
+    }
+    .brand{padding:0}
+    .brand-mark{width:30px;height:30px}
+    .logo{display:none}
+    .sidenav{flex-direction:column; overflow-y:auto; scrollbar-width:none; flex:1; gap:2px; width:100%}
+    .sidenav::-webkit-scrollbar{display:none}
+    .sidenav a{font-size:0; padding:11px 0; justify-content:center; border-left:none; width:44px; margin:0 auto}
+    .sidenav a svg{display:block; width:20px; height:20px}
+    .sidenav a.active{border-bottom:none; background:rgba(198,241,53,.12)}
+    .navgroup .kicker{display:none}
+    .side-foot{display:flex; border-top:1px solid var(--hair); padding:12px 0 0; align-items:center; gap:8px}
+    .side-foot .mono{display:none}
+    .rail-lock{display:flex !important; width:44px; height:40px; padding:0; align-items:center; justify-content:center}
+    .rail-lock svg{width:18px; height:18px}
+    .main{margin-left:60px}
+    .slimbar{display:none}
+    .strip{grid-template-columns:1fr 1fr}
+    .strip .cell:nth-child(2){border-right:none}
+    .strip .cell:nth-child(1), .strip .cell:nth-child(2){border-bottom:1px solid var(--hair)}
+    body{font-size:14px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== ÉCRAN DE VERROUILLAGE ==================== -->
+<div id="lockscreen" class="lockwrap hidden">
+  <div class="lockcard">
+    <h1>Etsy<span style="color:#9CA3AF">Desk</span></h1>
+    <p class="sub">Poste de travail Etsy privé — vos données sont chiffrées sur cet appareil.</p>
+    <div id="lock-error" class="error hidden"></div>
+    <div id="lock-ok" class="success hidden"></div>
+
+    <!-- Création du mot de passe (première ouverture) -->
+    <div id="setup-box" class="hidden">
+      <p><b>Créer votre mot de passe</b></p>
+      <p class="muted small">Ce mot de passe protège l'accès à l'outil. Il n'est stocké nulle part : si vous l'oubliez, vos données sont perdues définitivement. Choisissez au moins 8 caractères.</p>
+      <label for="setup-pass">Mot de passe (≥ 8 caractères)</label>
+      <input type="password" id="setup-pass" autocomplete="new-password">
+      <label for="setup-pass2">Confirmer le mot de passe</label>
+      <input type="password" id="setup-pass2" autocomplete="new-password">
+      <div class="btnrow"><button class="btn" style="width:100%" onclick="createPassword()">Créer et ouvrir EtsyDesk</button></div>
+    </div>
+
+    <!-- Déverrouillage -->
+    <div id="unlock-box" class="hidden">
+      <p><b>Déverrouiller EtsyDesk</b></p>
+      <label for="unlock-pass">Mot de passe</label>
+      <input type="password" id="unlock-pass" autocomplete="current-password" onkeydown="if(event.key==='Enter')unlock()">
+      <div class="btnrow"><button class="btn" style="width:100%" onclick="unlock()">Déverrouiller</button></div>
+      <p class="small muted" style="margin-top:16px">
+        Mot de passe oublié ? <a href="#" onclick="resetAll(event)">Effacer toutes les données et recommencer</a>.
+        Cette action supprime définitivement toutes les données locales (candidats, annonces, clés, réglages).
+      </p>
+    </div>
+    <p class="small muted" style="text-align:center; margin-top:18px">EtsyDesk utilise l'API Etsy mais n'est ni approuvé ni certifié par Etsy, Inc.</p>
+  </div>
+</div>
+
+<!-- ==================== APPLICATION ==================== -->
+<div id="app" class="hidden">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#0A0B0E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4h8l-1.5 4H7v3h4l-1.5 4H7v5H4z"/><path d="M17 8h4M17 12h4M17 16h4"/></svg></span>
+      <span class="logo">Etsy<span>Desk</span></span>
+    </div>
+    <nav class="sidenav" id="topnav">
+      <div class="navgroup"><span class="kicker">01 — Pilotage</span>
+        <a href="#/console" data-route="console"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Console</a>
+        <a href="#/recherche" data-route="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Recherche</a>
+        <a href="#/candidats" data-route="candidats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Candidats</a>
+        <a href="#/annonces" data-route="annonces"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.6 13.4L12 22 2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>Annonces</a>
+      </div>
+      <div class="navgroup"><span class="kicker">02 — Suivi</span>
+        <a href="#/prix" data-route="prix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M17 6.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 1.6 2.6 5 3.2 5 1.3 5 3.3-2.2 3-5 3-5-1.1-5-3"/></svg>Prix</a>
+        <a href="#/visuels" data-route="visuels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>Visuels</a>
+        <a href="#/publication" data-route="publication"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>Publication</a>
+        <a href="#/gelato" data-route="gelato"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Gelato</a>
+      </div>
+      <div class="navgroup"><span class="kicker">03 — Système</span>
+        <a href="#/reglages" data-route="reglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>Réglages</a>
+      </div>
+    </nav>
+    <div class="side-foot">
+      <div class="mono small muted">ETSY_FR · Hors ligne</div>
+      <div class="mono small muted">EtsyDesk web v1.0</div>
+      <button class="btn ghost small rail-lock" style="display:none" onclick="lockNow()" title="Verrouiller l'outil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="slimbar">
+      <span class="crumb" id="slim-title">EtsyDesk — <b>Console</b></span>
+      <span class="badge gray">Etsy NON CONNECTÉ</span>
+      <span class="spacer"></span>
+      <button class="btn ghost small" onclick="lockNow()" title="Verrouiller l'outil">Verrouiller</button>
+    </header>
+    <main class="container" id="view"></main>
+    <footer>EtsyDesk — poste de travail privé. Les données sont stockées uniquement sur cet appareil, chiffrées avec votre mot de passe. Aucune donnée n'est envoyée sur internet.<br>EtsyDesk utilise l'API Etsy mais n'est ni approuvé ni certifié par Etsy, Inc.</footer>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ================================================================
+   EtsyDesk — version web statique (fichier unique, sans serveur)
+   Données chiffrées (AES-GCM, clé PBKDF2) dans localStorage.
+   AUCUN appel réseau : pas de connexion Etsy/Gelato, publication simulée.
+   ================================================================ */
+
+/* ---------- Constantes métier ---------- */
+var LS_META = "etsydesk_web_meta_v1";
+var LS_VAULT = "etsydesk_web_vault_v1";
+var PBKDF2_ITER = 100000;
+var VERIFIER_TEXT = "etsydesk-verifier-v1";
+
+/* Frais Etsy France [VÉRIFIÉ — plateforme officielle Etsy, 10/12/2026] :
+   0,20 $ par annonce · 6,5 % transaction · 4 % + 0,30 € paiement ·
+   1,14 % réglementaire · TVA 20 % sur les frais · Offsite Ads 15 % / 12 %.
+   Total hors TVA et hors Offsite : 11,64 % + 0,30 € + 0,20 $ par vente. */
+var FEE_TXN = 0.065, FEE_PAY = 0.04, FEE_PAY_FIXED_EUR = 0.30, FEE_REG = 0.0114;
+var FEE_RATE = FEE_TXN + FEE_PAY + FEE_REG; /* 0,1164 */
+var LISTING_FEE_USD = 0.20;
+var VAT_ON_FEES = 0.20;
+var OFFSITE_RATE = 0.15;
+
+var NICHES = [
+  { key: "numerique", label: "Téléchargements numériques", targetMargin: 0.80, targetLabel: "≥ 80 %" },
+  { key: "art-mural", label: "Art mural en POD (Gelato)", targetMargin: 0.50, targetLabel: "≥ 50–55 %" }
+];
+var PREMIUM_THRESHOLD_EUR = 120; /* seuil « premium » grands formats, pas un plancher */
+
+var VISUAL_SLOTS = [
+  { key: "hero",    label: "1 — Produit seul, fond blanc", note: "1re photo, ≥ 635 px (2 000 px recommandé)" },
+  { key: "benefits", label: "2 — Bénéfices", note: "Ce que le produit change pour l'acheteur" },
+  { key: "features", label: "3 — Caractéristiques", note: "Contenu, format, dimensions, matière" },
+  { key: "in-situ",  label: "4 — Situation réelle", note: "Le produit dans son usage, en situation" },
+  { key: "bonus",    label: "5 — Bonus", note: "Détail, bonus ou variante" }
+];
+
+var API_KEY_NAMES = ["ETSY_KEYSTRING", "ETSY_SHARED_SECRET", "GELATO_API_KEY"];
+
+/* Signaux demand-first — DONNÉES DE DÉMONSTRATION LOCALES.
+   Aucun appel réseau : ces chiffres sont des exemples figés, pas des
+   données Etsy réelles. À remplacer par l'API Etsy une fois connecté. */
+var SIGNAL_DATA = [
+  { keyword: "planner tdah imprimable", niche: "numerique", autocomplete: ["planner tdah", "planner tdah adulte", "planner tdah imprimable pdf", "organisateur tdah"], recentReviews: 214, top500: 3, trend: "En hausse", note: "Demande régulière, peu d'offres en français." },
+  { keyword: "svg fleurs cricut", niche: "numerique", autocomplete: ["svg fleurs", "svg fleurs cricut", "fleurs svg gratuit", "bouquet svg"], recentReviews: 486, top500: 7, trend: "Stable", note: "Volume élevé, concurrence forte — différencier par le style." },
+  { keyword: "affiche botanique minimaliste", niche: "art-mural", autocomplete: ["affiche botanique", "affiche plante minimaliste", "poster botanique 50x70"], recentReviews: 178, top500: 2, trend: "En hausse", note: "Les grands formats 50×70 tirent la demande." },
+  { keyword: "poster citation minimaliste", niche: "art-mural", autocomplete: ["poster citation", "affiche citation minimaliste", "poster motivation noir blanc"], recentReviews: 342, top500: 5, trend: "Stable", note: "Classique qui vend, mais beaucoup d'offres similaires." },
+  { keyword: "art mural imprimable", niche: "numerique", autocomplete: ["art mural imprimable", "affiche à imprimer", "printable wall art"], recentReviews: 129, top500: 1, trend: "En hausse", note: "Niche en croissance, prix bas (3–15 €), volume nécessaire." },
+  { keyword: "toile personnalisée prénom", niche: "art-mural", autocomplete: ["toile prénom", "toile personnalisée bébé", "affiche prénom enfant"], recentReviews: 265, top500: 4, trend: "En hausse", note: "Personnalisation = marge et différenciation." }
+];
+
+/* Coûts Gelato [ESTIMÉ — à confirmer dans le tableau de bord Gelato] :
+   impression + livraison vers la France, production UE. */
+var GELATO_COSTS = [
+  { product: "Poster 50×70 cm — impression fine art", production: 6.90, shipping: 3.00, total: 9.90, hub: "UE (le plus proche)" },
+  { product: "Affiche 30×40 cm — impression fine art", production: 4.90, shipping: 3.00, total: 7.90, hub: "UE (le plus proche)" },
+  { product: "Toile 40×60 cm — cadre bois", production: 14.50, shipping: 4.50, total: 19.00, hub: "UE (le plus proche)" },
+  { product: "Poster 70×100 cm — impression fine art", production: 11.90, shipping: 5.00, total: 16.90, hub: "UE (le plus proche)" }
+];
+
+/* ---------- Utilitaires ---------- */
+var _uid = 0;
+function uid(prefix) {
+  _uid += 1;
+  return (prefix || "id") + "-" + Date.now().toString(36) + "-" + _uid.toString(36);
+}
+function esc(s) {
+  return String(s === undefined || s === null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function fmtEUR(cents) {
+  if (cents === null || cents === undefined || isNaN(cents)) return "Non disponible";
+  return (cents / 100).toFixed(2).replace(".", ",") + " €";
+}
+function fmtEUR2(n) {
+  if (n === null || n === undefined || isNaN(n)) return "—";
+  return n.toFixed(2).replace(".", ",") + " €";
+}
+function fmtPct(x) {
+  if (x === null || x === undefined || isNaN(x)) return "—";
+  return (x * 100).toFixed(1).replace(".", ",") + " %";
+}
+function fmtDate(ms) {
+  if (!ms) return "—";
+  return new Date(ms).toLocaleString("fr-FR", { timeZone: "Europe/Paris" });
+}
+function fmtDateShort(ms) {
+  if (!ms) return "—";
+  return new Date(ms).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
+}
+function b64encode(buf) {
+  var bytes = new Uint8Array(buf), s = "";
+  for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s);
+}
+function b64decode(str) {
+  var bin = atob(str), bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+function $(id) { return document.getElementById(id); }
+function showMsg(boxId, text) {
+  var el = $(boxId);
+  if (!el) return;
+  el.textContent = text;
+  el.classList.remove("hidden");
+}
+function hideMsg(boxId) {
+  var el = $(boxId);
+  if (el) el.classList.add("hidden");
+}
+
+/* ---------- Chiffrement (WebCrypto) ---------- */
+var sessionKey = null;   /* clé AES-GCM en mémoire uniquement, jamais persistée */
+var cryptoOK = !!(window.crypto && window.crypto.subtle);
+
+function deriveKey(password, saltBuf) {
+  var enc = new TextEncoder();
+  return window.crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"])
+    .then(function (baseKey) {
+      return window.crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: saltBuf, iterations: PBKDF2_ITER, hash: "SHA-256" },
+        baseKey, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    });
+}
+function encryptWithKey(key, plaintext) {
+  var enc = new TextEncoder();
+  var iv = window.crypto.getRandomValues(new Uint8Array(12));
+  return window.crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, enc.encode(plaintext))
+    .then(function (ct) { return { iv: b64encode(iv), ct: b64encode(ct) }; });
+}
+function decryptWithKey(key, pack) {
+  return window.crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: new Uint8Array(b64decode(pack.iv)) }, key, b64decode(pack.ct))
+    .then(function (pt) { return new TextDecoder().decode(pt); });
+}
+
+/* ---------- État (chiffré dans localStorage) ---------- */
+var state = null;
+
+function demoListings() {
+  return [
+    {
+      id: "demo-num-001", test: true, status: "TEST_PREVIEW",
+      niche: "numerique", kind: "digital",
+      title: "Planner TDAH imprimable — 52 semaines | PDF A4 + A5",
+      priceCents: 1499, costCents: 0, competitorCents: 1699,
+      taxonomy: { id: "626", name: "Papeterie / Planners", verified: true },
+      tags: ["planner tdah", "organisateur tdah", "planner imprimable", "pdf a4", "pdf a5", "52 semaines", "tdah adulte", "planning hebdo", "productivité", "planner pdf", "organisation", "printable", "agenda tdah"],
+      attrs: { whoMade: true, whenMade: true, isSupply: false, materials: true, partnerDeclared: false },
+      description: "",
+      visuals: { hero: true, benefits: true, features: true, "in-situ": true, bonus: true },
+      visualWidths: { hero: 2000 },
+      realPhoto: true, realPhotoNote: "Photo réelle du planner imprimé, non retouchée (exemplaire test).",
+      humanValidated: false, publishedAt: null, simulated: false,
+      createdAt: Date.now()
+    },
+    {
+      id: "demo-pod-001", test: true, status: "TEST_PREVIEW",
+      niche: "art-mural", kind: "pod",
+      title: "Poster — citation minimaliste 50×70 cm | Impression fine art",
+      priceCents: 3499, costCents: 990, competitorCents: 3999,
+      taxonomy: { id: "615", name: "Art mural / Posters", verified: true },
+      tags: ["poster citation", "affiche minimaliste", "poster 50x70", "citation inspirante", "art mural", "décoration murale", "poster noir blanc", "affiche salon", "fine art", "poster moderne", "cadeau", "décoration", "impression art"],
+      attrs: { whoMade: true, whenMade: true, isSupply: false, materials: true, partnerDeclared: true },
+      description: "",
+      visuals: { hero: true, benefits: true, features: true, "in-situ": true, bonus: false },
+      visualWidths: { hero: 2000 },
+      realPhoto: false, realPhotoNote: "",
+      humanValidated: false, publishedAt: null, simulated: false,
+      createdAt: Date.now()
+    }
+  ];
+}
+
+function defaultState() {
+  return {
+    version: 1,
+    createdAt: Date.now(),
+    settings: {
+      shopName: "",
+      shopConfirmed: false,          /* boutique Etsy ouverte et confirmée par Taous */
+      fxEurUsd: 1.16,                /* 1 € = 1,16 $ (taux de référence, modifiable) */
+      offsiteAds: false,             /* vente via Offsite Ads : +15 % */
+      sellerName: "Taous SAIGH (BARECHE)",
+      sellerSiret: "904 952 603 00028",
+      sellerTradeName: "AU TOP SERVICES",
+      gpsrManufacturer: "Vendeur (fabricant)",
+      gpsrResponsibleEU: "",         /* personne responsable UE — à renseigner */
+      shippingOrigin: "France",
+      shippingHandlingDays: 3,
+      returnsDays: 30,
+      returnsPaidBy: "acheteur",
+      withdrawalDays: 14
+    },
+    apiKeys: { ETSY_KEYSTRING: "", ETSY_SHARED_SECRET: "", GELATO_API_KEY: "" },
+    candidates: [
+      { id: "cand-001", test: true, keyword: "svg fleurs cricut", niche: "numerique", signal: "486 avis récents · 7 annonces à 500+ avis · Stable", status: "CONFIRMED", createdAt: Date.now() },
+      { id: "cand-002", test: true, keyword: "toile personnalisée prénom", niche: "art-mural", signal: "265 avis récents · 4 annonces à 500+ avis · En hausse", status: "PENDING", createdAt: Date.now() }
+    ],
+    listings: demoListings(),
+    publishes: [],   /* journal des publications (simulées) : {at, listingId, simulated:true} */
+    signals: [],     /* derniers résultats de Recherche (locaux) */
+    audit: []
+  };
+}
+
+function saveState() {
+  if (!sessionKey) return Promise.resolve(false);
+  return encryptWithKey(sessionKey, JSON.stringify(state)).then(function (pack) {
+    try { localStorage.setItem(LS_VAULT, JSON.stringify(pack)); } catch (e) { return false; }
+    return true;
+  });
+}
+function loadState() {
+  var raw = null;
+  try { raw = localStorage.getItem(LS_VAULT); } catch (e) { return Promise.resolve(null); }
+  if (!raw) return Promise.resolve(null);
+  try {
+    var pack = JSON.parse(raw);
+    return decryptWithKey(sessionKey, pack).then(function (txt) {
+      var s = JSON.parse(txt);
+      if (!s || s.version !== 1) return null;
+      return s;
+    }).catch(function () { return null; });
+  } catch (e) { return Promise.resolve(null); }
+}
+function audit(action, detail) {
+  if (!state) return;
+  state.audit.unshift({ at: Date.now(), action: action, detail: detail || "" });
+  if (state.audit.length > 200) state.audit.length = 200;
+}
+
+/* ---------- Moteur de prix (vrais frais Etsy France) ---------- */
+function listingFeeEurCents() {
+  return Math.round(LISTING_FEE_USD / state.settings.fxEurUsd * 100);
+}
+function feeRate() {
+  return FEE_RATE + (state.settings.offsiteAds ? OFFSITE_RATE : 0);
+}
+function feeHTCents(priceCents) {
+  return Math.round(priceCents * feeRate()) + Math.round(FEE_PAY_FIXED_EUR * 100) + listingFeeEurCents();
+}
+function feeTTCCents(priceCents) {
+  return Math.round(feeHTCents(priceCents) * (1 + VAT_ON_FEES));
+}
+function netCents(priceCents, costCents) {
+  return priceCents - feeHTCents(priceCents) - (costCents || 0);
+}
+function margin(priceCents, costCents) {
+  if (!priceCents || priceCents <= 0) return null;
+  return netCents(priceCents, costCents) / priceCents;
+}
+function targetMarginFor(nicheKey) {
+  var t = 0.50;
+  NICHES.forEach(function (n) { if (n.key === nicheKey) t = n.targetMargin; });
+  return t;
+}
+function roundUpTo99(cents) {
+  var r = cents % 100;
+  if (r === 99) return cents;
+  return cents + (99 - r);
+}
+function suggestPrice(costCents, nicheKey, competitorCents) {
+  var target = targetMarginFor(nicheKey);
+  var fixed = Math.round(FEE_PAY_FIXED_EUR * 100) + listingFeeEurCents();
+  var denom = 1 - feeRate() - target;
+  var p;
+  if (denom <= 0) { p = 999; }
+  else { p = Math.ceil((costCents + fixed) / denom); }
+  p = roundUpTo99(p);
+  var guard = 0;
+  while (margin(p, costCents) < target && guard < 500) { p += 100; guard += 1; }
+  var competitive = null, compPrice = null;
+  if (competitorCents && competitorCents > 0) {
+    compPrice = roundUpTo99(Math.max(199, competitorCents - 200));
+    if (compPrice >= p && margin(compPrice, costCents) >= target) {
+      competitive = true;
+      p = compPrice;
+    } else {
+      competitive = false;
+    }
+  }
+  return { priceCents: p, target: target, competitive: competitive, competitorPriceCents: compPrice };
+}
+
+/* ---------- Gardes-fous de publication ---------- */
+function listingById(id) {
+  var found = null;
+  state.listings.forEach(function (l) { if (l.id === id) found = l; });
+  return found;
+}
+function visualsCount(l) {
+  var n = 0;
+  VISUAL_SLOTS.forEach(function (s) { if (l.visuals && l.visuals[s.key]) n += 1; });
+  return n;
+}
+function guardrails(l) {
+  var checks = [];
+  checks.push({ key: "category", label: "Catégorie / taxonomie Etsy vérifiée (taxonomy_id)", ok: !!(l.taxonomy && l.taxonomy.verified && l.taxonomy.id) });
+  checks.push({ key: "visuals", label: "Au moins 5 visuels (" + visualsCount(l) + "/5 emplacements fixes)", ok: visualsCount(l) >= 5 });
+  checks.push({ key: "realphoto", label: "Au moins UNE photo réelle non retouchée du produit", ok: !!l.realPhoto });
+  checks.push({ key: "attrs", label: "Attributs obligatoires renseignés (who_made / when_made / is_supply / matières / partenaire)", ok: !!(l.attrs && l.attrs.whoMade && l.attrs.whenMade && l.attrs.materials && (l.kind !== "pod" || l.attrs.partnerDeclared)) });
+  checks.push({ key: "price", label: "Prix calculé avec les vrais frais Etsy (marge cible respectée)", ok: !!(l.priceCents && l.priceCents > 0 && margin(l.priceCents, l.costCents) !== null && margin(l.priceCents, l.costCents) >= targetMarginFor(l.niche)) });
+  checks.push({ key: "title", label: "Titre ≤ 140 caractères (" + (l.title ? l.title.length : 0) + ")", ok: !!(l.title && l.title.length > 0 && l.title.length <= 140) });
+  checks.push({ key: "tags", label: "13 tags de ≤ 20 caractères", ok: !!(l.tags && l.tags.length === 13 && l.tags.every(function (t) { return t && t.length <= 20; })) });
+  checks.push({ key: "profiles", label: "Profils livraison (France, 3 jours ouvrés) et retours (30 jours, frais acheteur + rétractation UE 14 jours) définis", ok: !!(state.settings.shippingOrigin && state.settings.returnsDays === 30) });
+  checks.push({ key: "human", label: "Validation humaine explicite de CETTE annonce (relecture par Taous)", ok: !!l.humanValidated });
+  return checks;
+}
+function guardrailsPass(l) {
+  return guardrails(l).every(function (c) { return c.ok; });
+}
+function publishLimits() {
+  var now = Date.now();
+  var today = state.publishes.filter(function (p) { return new Date(p.at).toDateString() === new Date(now).toDateString(); });
+  var d = new Date(now);
+  var month = state.publishes.filter(function (p) { var pd = new Date(p.at); return pd.getFullYear() === d.getFullYear() && pd.getMonth() === d.getMonth(); });
+  var last = state.publishes.length ? state.publishes[state.publishes.length - 1].at : null;
+  var sinceLastMin = last === null ? null : Math.floor((now - last) / 60000);
+  return {
+    lastAt: last, sinceLastMin: sinceLastMin,
+    hourOk: last === null || (now - last) >= 3600000,
+    todayCount: today.length, todayOk: today.length < 5,
+    monthCount: month.length, monthOk: month.length < 150
+  };
+}
+function etsyConnected() {
+  var k = state.apiKeys;
+  return !!(k.ETSY_KEYSTRING && k.ETSY_SHARED_SECRET);
+}
+function gelatoConnected() {
+  return !!state.apiKeys.GELATO_API_KEY;
+}
+function statusBadge(status) {
+  var map = {
+    DRAFT: ["gray", "BROUILLON"], READY: ["blue", "PRÊTE"], PUBLISHED: ["green", "PUBLIÉE"],
+    TEST_PREVIEW: ["amber", "TEST_PREVIEW"], PENDING: ["amber", "EN ATTENTE"],
+    CONFIRMED: ["green", "CONFIRMÉ"], REJECTED: ["red", "REFUSÉ"],
+    NOT_CONNECTED: ["red", "NON CONNECTÉ"], CONNECTED: ["green", "CONNECTÉ"],
+    DONE: ["green", "TERMINÉE"], NOT_STARTED: ["gray", "NON DÉMARRÉE"]
+  };
+  var m = map[status] || ["gray", status];
+  return '<span class="badge ' + m[0] + '">' + esc(m[1]) + "</span>";
+}
+
+/* ================================================================
+   Écran de verrouillage
+   ================================================================ */
+function showLockScreen(mode) {
+  $("lockscreen").classList.remove("hidden");
+  $("app").classList.add("hidden");
+  hideMsg("lock-error"); hideMsg("lock-ok");
+  $("setup-box").classList.toggle("hidden", mode !== "setup");
+  $("unlock-box").classList.toggle("hidden", mode !== "unlock");
+  if (mode === "setup") { setTimeout(function () { $("setup-pass").focus(); }, 50); }
+  else { setTimeout(function () { $("unlock-pass").focus(); }, 50); }
+}
+function showApp() {
+  $("lockscreen").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  render();
+}
+function createPassword() {
+  var p1 = $("setup-pass").value, p2 = $("setup-pass2").value;
+  hideMsg("lock-error"); hideMsg("lock-ok");
+  if (p1.length < 8) { showMsg("lock-error", "Le mot de passe doit contenir au moins 8 caractères."); return; }
+  if (p1 !== p2) { showMsg("lock-error", "Les deux mots de passe ne correspondent pas."); return; }
+  var salt = window.crypto.getRandomValues(new Uint8Array(16));
+  deriveKey(p1, salt).then(function (key) {
+    sessionKey = key;
+    return encryptWithKey(key, VERIFIER_TEXT).then(function (verifier) {
+      var meta = { salt: b64encode(salt), verifier: verifier, createdAt: Date.now() };
+      localStorage.setItem(LS_META, JSON.stringify(meta));
+      state = defaultState();
+      audit("setup", "Mot de passe créé, coffre initialisé.");
+      return saveState();
+    });
+  }).then(function () {
+    $("setup-pass").value = ""; $("setup-pass2").value = "";
+    showApp();
+  }).catch(function () {
+    showMsg("lock-error", "Erreur lors de la création du coffre. Réessayez.");
+  });
+}
+function unlock() {
+  var p = $("unlock-pass").value;
+  hideMsg("lock-error"); hideMsg("lock-ok");
+  if (!p) { showMsg("lock-error", "Saisissez votre mot de passe."); return; }
+  var metaRaw = null;
+  try { metaRaw = localStorage.getItem(LS_META); } catch (e) {}
+  if (!metaRaw) { showMsg("lock-error", "Aucun coffre trouvé sur cet appareil."); return; }
+  var meta;
+  try { meta = JSON.parse(metaRaw); } catch (e) { showMsg("lock-error", "Coffre illisible."); return; }
+  deriveKey(p, new Uint8Array(b64decode(meta.salt))).then(function (key) {
+    return decryptWithKey(key, meta.verifier).then(function (txt) {
+      if (txt !== VERIFIER_TEXT) throw new Error("bad-password");
+      sessionKey = key;
+      return loadState();
+    });
+  }).then(function (s) {
+    if (!s) throw new Error("bad-vault");
+    state = s;
+    $("unlock-pass").value = "";
+    showApp();
+  }).catch(function () {
+    sessionKey = null;
+    showMsg("lock-error", "Mot de passe incorrect ou coffre illisible. Réessayez.");
+  });
+}
+function resetAll(ev) {
+  if (ev) ev.preventDefault();
+  if (!confirm("EFFACER DÉFINITIVEMENT toutes les données EtsyDesk de cet appareil ?\n\nCandidats, annonces, clés API, réglages : tout sera perdu. Cette action est irréversible.")) return;
+  try { localStorage.removeItem(LS_META); localStorage.removeItem(LS_VAULT); } catch (e) {}
+  sessionKey = null; state = null;
+  location.hash = "#/console";
+  showLockScreen("setup");
+  showMsg("lock-ok", "Toutes les données ont été effacées. Créez un nouveau mot de passe.");
+}
+function lockNow() {
+  sessionKey = null;
+  showLockScreen("unlock");
+}
+
+/* ================================================================
+   Routeur
+   ================================================================ */
+var ROUTES = ["console", "recherche", "candidats", "annonces", "prix", "visuels", "publication", "gelato", "reglages"];
+var currentRoute = "console";
+var selectedListingId = null;
+var selectedCandidateId = null;
+var publishArmedId = null;
+function currentRouteFromHash() {
+  var h = (location.hash || "").replace(/^#\/?/, "");
+  return ROUTES.indexOf(h) >= 0 ? h : "console";
+}
+function goRoute(r) { location.hash = "#/" + r; }
+function render() {
+  if (!state || !sessionKey) return;
+  currentRoute = currentRouteFromHash();
+  var nav = document.querySelectorAll("#topnav a");
+  for (var i = 0; i < nav.length; i++) {
+    nav[i].classList.toggle("active", nav[i].getAttribute("data-route") === currentRoute);
+  }
+  var titles = {console:"Console", recherche:"Recherche", candidats:"Candidats", annonces:"Annonces", prix:"Prix", visuels:"Visuels", publication:"Publication", gelato:"Gelato", reglages:"Réglages"};
+  var st = document.getElementById("slim-title"); if (st) st.innerHTML = "EtsyDesk — <b>" + (titles[currentRoute] || "Console") + "</b>";
+  var html = "";
+  if (currentRoute === "console") html = renderConsole();
+  else if (currentRoute === "recherche") html = renderRecherche();
+  else if (currentRoute === "candidats") html = renderCandidats();
+  else if (currentRoute === "annonces") html = renderAnnonces();
+  else if (currentRoute === "prix") html = renderPrix();
+  else if (currentRoute === "visuels") html = renderVisuels();
+  else if (currentRoute === "publication") html = renderPublication();
+  else if (currentRoute === "gelato") html = renderGelato();
+  else if (currentRoute === "reglages") html = renderReglages();
+  $("view").innerHTML = html;
+  afterRender();
+}
+function afterRender() {
+  if (currentRoute === "annonces") {
+    var ta = $("draft-title");
+    if (ta) updateTitleCounter();
+  }
+}
+window.addEventListener("hashchange", function () { if (state) render(); });
+
+/* ================================================================
+   1. CONSOLE
+   ================================================================ */
+function renderConsole() {
+  var drafts = 0, ready = 0, published = 0, publishedSim = 0;
+  state.listings.forEach(function (l) {
+    if (l.status === "DRAFT") drafts++;
+    else if (l.status === "READY") ready++;
+    else if (l.status === "PUBLISHED") { published++; if (l.simulated) publishedSim++; }
+  });
+  var readyCands = 0;
+  state.candidates.forEach(function (c) { if (c.status === "CONFIRMED") readyCands++; });
+  var lim = publishLimits();
+  var shopBanner = state.settings.shopConfirmed ? "" :
+    '<div class="banner"><b>Boutique Etsy non ouverte — aucune publication réelle possible.</b>' +
+    '<p>La boutique n\'est pas encore ouverte et aucun compte vendeur n\'est confirmé. ' +
+    'L\'outil fonctionne en <b>mode simulation</b> : les publications sont simulées localement, ' +
+    'aucun appel réseau n\'est fait. Ouvrir la boutique est une décision de Taous (frais d\'ouverture possibles).</p></div>';
+  var statusStrip =
+    '<div class="strip">' +
+      '<div class="cell"><span class="kicker">Etsy</span><div class="value">' + (etsyConnected() ? statusBadge("CONNECTED") : statusBadge("NOT_CONNECTED")) + '</div><div class="small muted" style="margin-top:6px">API non connectée · hors ligne</div></div>' +
+      '<div class="cell"><span class="kicker">Gelato</span><div class="value">' + (gelatoConnected() ? statusBadge("CONNECTED") : statusBadge("NOT_CONNECTED")) + '</div><div class="small muted" style="margin-top:6px">Partenaire POD · production UE</div></div>' +
+      '<div class="cell"><span class="kicker">Limite du jour</span><div class="value">' + lim.todayCount + ' / 5 publiée(s)</div><div class="small muted" style="margin-top:6px">' + lim.monthCount + ' / 150 ce mois-ci · min. 1 h entre deux publications</div></div>' +
+      '<div class="cell"><span class="kicker">Compte vendeur</span><div class="value">' + (state.settings.shopConfirmed ? esc(state.settings.shopName || "Confirmé") : "Non confirmé") + '</div><div class="small muted" style="margin-top:6px">' + (state.settings.shopConfirmed ? "Boutique ouverte" : "Boutique non ouverte") + '</div></div>' +
+    '</div>';
+  var kpiStrip =
+    '<div class="strip">' +
+      '<div class="cell"><span class="kicker">Brouillons</span><div class="kpi">' + drafts + '</div></div>' +
+      '<div class="cell"><span class="kicker">Prêtes</span><div class="kpi">' + ready + '</div></div>' +
+      '<div class="cell"><span class="kicker">Publiées</span><div class="kpi">' + published + '</div></div>' +
+      '<div class="cell"><span class="kicker">Candidats</span><div class="kpi">' + state.candidates.length + '</div></div>' +
+    '</div>';
+  var auditHtml = state.audit.length === 0
+    ? '<div class="empty">Aucune action journalisée pour le moment.</div>'
+    : '<div class="tablewrap"><table><thead><tr><th>Heure</th><th>Action</th><th>Détail</th></tr></thead><tbody>' +
+      state.audit.slice(0, 10).map(function (a) {
+        return "<tr><td>" + fmtDate(a.at) + "</td><td>" + esc(a.action) + "</td><td>" + esc(a.detail) + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+  var feeHtml = '<dl>' +
+    '<div class="rowline"><dt>Annonce</dt><dd>0,20 $</dd></div>' +
+    '<div class="rowline"><dt>Transaction</dt><dd>6,5 %</dd></div>' +
+    '<div class="rowline"><dt>Paiement</dt><dd>4 % + 0,30 €</dd></div>' +
+    '<div class="rowline"><dt>Réglementaire</dt><dd>1,14 %</dd></div>' +
+    '<div class="rowline"><dt>Total par vente (HT)</dt><dd>11,64 % + 0,30 € + 0,20 $</dd></div>' +
+    '<div class="rowline"><dt>TVA sur les frais</dt><dd>20 %</dd></div>' +
+    '<div class="rowline"><dt>Offsite Ads (si activé)</dt><dd>15 % / 12 %</dd></div>' +
+    '</dl>';
+  return '' +
+  '<div class="page-head"><span class="kicker">Poste de travail privé · Etsy France — Hors ligne</span><h1>Console</h1><p>Centre de pilotage — brouillon → validation humaine → publication simulée. Aucune annonce générée par bot sans intervention humaine.</p></div>' +
+  shopBanner +
+  statusStrip +
+  kpiStrip +
+  '<div class="grid two">' +
+    '<div class="card"><h2>Niches</h2><dl>' +
+      '<div class="rowline"><dt>Téléchargements numériques</dt><dd>Marge nette ≥ 80 %</dd></div>' +
+      '<div class="rowline"><dt>Art mural en POD (Gelato)</dt><dd>Marge nette ≥ 50–55 %</dd></div>' +
+      '<div class="rowline"><dt>Seuil premium grands formats</dt><dd>120 €</dd></div>' +
+      '<div class="rowline"><dt>Revente / dropshipping</dt><dd><span class="qa-fail">Interdit par Etsy</span></dd></div>' +
+    '</dl>' +
+    '<p class="small muted" style="margin-top:10px">Seuls les designs originaux de Taous (numérique) et son art mural produit par Gelato (partenaire déclaré) sont éligibles.</p>' +
+    '<div class="btnrow"><button class="btn ghost" onclick="goRoute(\'recherche\')">Recherche demand-first →</button> <button class="btn ghost" onclick="goRoute(\'prix\')">Moteur de prix →</button></div></div>' +
+    '<div class="card"><h2>Frais Etsy France [VÉRIFIÉ]</h2>' + feeHtml +
+    '<p class="small muted" style="margin-top:10px">Frais vérifiés sur la plateforme officielle Etsy (10/12/2026). Le moteur de prix les applique à chaque annonce.</p></div>' +
+  '</div>' +
+  '<div class="card"><h2>Journal d’audit</h2>' + auditHtml + '</div>';
+}
+
+/* ================================================================
+   2. RECHERCHE (signaux demand-first — données locales de démo)
+   ================================================================ */
+function renderRecherche() {
+  var rows = state.signals.length === 0
+    ? '<div class="empty">Aucun scan pour le moment. Lancez un scan : les signaux proviennent d\'un jeu de données local de démonstration — aucun appel réseau vers Etsy n\'est fait.</div>'
+    : '<div class="tablewrap"><table><thead><tr><th>Mot-clé</th><th>Niche</th><th>Autocomplétion Etsy</th><th>Avis récents</th><th>Annonces 500+ avis</th><th>Tendance</th><th></th></tr></thead><tbody>' +
+      state.signals.map(function (s) {
+        return "<tr><td><b>" + esc(s.keyword) + "</b><br><span class='small muted'>" + esc(s.note) + "</span></td>" +
+          "<td>" + esc(nicheLabel(s.niche)) + "</td>" +
+          "<td class='small'>" + s.autocomplete.map(esc).join("<br>") + "</td>" +
+          "<td>" + s.recentReviews + "</td><td>" + s.top500 + "</td><td>" + esc(s.trend) + "</td>" +
+          "<td><button class='btn ghost small' onclick=\"addCandidate('" + esc(s.keyword) + "','" + s.niche + "','" + s.recentReviews + " avis récents · " + s.top500 + " annonces à 500+ avis · " + esc(s.trend) + "')\">Ajouter comme candidat</button></td></tr>";
+      }).join("") + "</tbody></table></div>";
+  return '' +
+  '<div class="page-head"><span class="kicker">01 — Pilotage · Demand-first</span><h1>Recherche</h1><p>Signaux de demande avant de créer : autocomplétion Etsy, avis récents, annonces à 500+ avis, tendances hors Etsy. Les résultats ci-dessous viennent d\'un jeu de données local de démonstration — aucune donnée réelle n\'est récupérée tant que l\'API Etsy n\'est pas connectée.</p></div>' +
+  '<div class="card"><h2>Scanner un mot-clé</h2>' +
+    '<label for="scan-keyword">Mot-clé</label>' +
+    '<input type="text" id="scan-keyword" placeholder="Ex. planner tdah imprimable, svg fleurs cricut, affiche botanique…">' +
+    '<label for="scan-niche">Niche</label>' +
+    '<select id="scan-niche"><option value="">Toutes les niches</option><option value="numerique">Téléchargements numériques</option><option value="art-mural">Art mural en POD</option></select>' +
+    '<div class="btnrow"><button class="btn" onclick="runScan()">Scanner les signaux</button></div>' +
+    '<p class="hint">Le scan filtre le jeu de démonstration local. Une fois l\'API Etsy connectée, il interrogera l\'autocomplétion et les avis réels.</p></div>' +
+  '<div class="card"><h2>Résultats</h2>' + rows + '</div>';
+}
+function nicheLabel(key) {
+  var l = key;
+  NICHES.forEach(function (n) { if (n.key === key) l = n.label; });
+  return l;
+}
+function runScan() {
+  var kw = ($("scan-keyword").value || "").trim().toLowerCase();
+  var niche = $("scan-niche").value || "";
+  var results = SIGNAL_DATA.filter(function (s) {
+    var okKw = !kw || s.keyword.indexOf(kw) >= 0 || kw.split(" ").every(function (w) { return s.keyword.indexOf(w) >= 0; });
+    var okNiche = !niche || s.niche === niche;
+    return okKw && okNiche;
+  });
+  state.signals = results;
+  audit("research.scan", "Scan « " + (kw || "toutes") + " » : " + results.length + " signal(aux) (données locales).");
+  saveState().then(function () { render(); });
+}
+function addCandidate(keyword, niche, signal) {
+  var exists = null;
+  state.candidates.forEach(function (c) { if (c.keyword === keyword) exists = c; });
+  if (exists) { alert("Ce mot-clé est déjà candidat."); return; }
+  state.candidates.push({ id: uid("cand"), test: false, keyword: keyword, niche: niche, signal: signal, status: "PENDING", createdAt: Date.now() });
+  audit("candidate.add", "Candidat ajouté : " + keyword);
+  saveState().then(function () { render(); });
+}
+
+/* ================================================================
+   3. CANDIDATS
+   ================================================================ */
+function renderCandidats() {
+  var rows = state.candidates.length === 0
+    ? '<div class="empty">Aucun candidat. Passez par la Recherche pour ajouter des mots-clés validés par la demande.</div>'
+    : '<div class="tablewrap"><table><thead><tr><th>Mot-clé</th><th>Niche</th><th>Signal</th><th>Statut</th><th></th></tr></thead><tbody>' +
+      state.candidates.map(function (c) {
+        var btns = "";
+        if (c.status === "PENDING") btns += "<button class='btn small' onclick=\"setCandidateStatus('" + c.id + "','CONFIRMED')\">Confirmer</button> ";
+        if (c.status === "PENDING") btns += "<button class='btn ghost small' onclick=\"setCandidateStatus('" + c.id + "','REJECTED')\">Refuser</button> ";
+        if (c.status === "CONFIRMED") btns += "<button class='btn small' onclick=\"createDraftFromCandidate('" + c.id + "')\">Créer un brouillon</button> ";
+        return "<tr><td><b>" + esc(c.keyword) + "</b>" + (c.test ? " <span class='badge amber'>TEST</span>" : "") + "</td>" +
+          "<td>" + esc(nicheLabel(c.niche)) + "</td><td class='small'>" + esc(c.signal) + "</td>" +
+          "<td>" + statusBadge(c.status) + "</td><td>" + btns + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+  return '' +
+  '<div class="page-head"><span class="kicker">01 — Pilotage · Demand-first</span><h1>Candidats</h1><p>Mots-clés validés par la demande. Un candidat confirmé devient un brouillon d\'annonce — jamais une publication directe.</p></div>' +
+  '<div class="card"><h2>' + state.candidates.length + ' candidat(s)</h2>' + rows + '</div>';
+}
+function setCandidateStatus(id, status) {
+  state.candidates.forEach(function (c) { if (c.id === id) c.status = status; });
+  audit("candidate." + status.toLowerCase(), "Candidat " + id + " → " + status);
+  saveState().then(function () { render(); });
+}
+function createDraftFromCandidate(id) {
+  var c = null;
+  state.candidates.forEach(function (x) { if (x.id === id) c = x; });
+  if (!c) return;
+  var l = {
+    id: uid("lst"), test: false, status: "DRAFT",
+    niche: c.niche, kind: c.niche === "numerique" ? "digital" : "pod",
+    title: "", priceCents: 0, costCents: 0, competitorCents: 0,
+    taxonomy: { id: "", name: "", verified: false },
+    tags: [], attrs: { whoMade: false, whenMade: false, isSupply: false, materials: false, partnerDeclared: false },
+    description: "",
+    visuals: { hero: false, benefits: false, features: false, "in-situ": false, bonus: false },
+    visualWidths: {},
+    realPhoto: false, realPhotoNote: "",
+    humanValidated: false, publishedAt: null, simulated: false,
+    createdAt: Date.now()
+  };
+  state.listings.push(l);
+  selectedListingId = l.id;
+  audit("listing.draft", "Brouillon créé depuis le candidat « " + c.keyword + " ».");
+  saveState().then(function () { goRoute("annonces"); render(); });
+}
+
+/* ================================================================
+   4. ANNONCES (brouillon → prête → publiée, validation humaine)
+   ================================================================ */
+function renderAnnonces() {
+  var detail = "";
+  if (selectedListingId) {
+    var l = listingById(selectedListingId);
+    if (l) detail = renderListingDetail(l);
+  }
+  var rows = state.listings.length === 0
+    ? '<div class="empty">Aucune annonce. Créez un brouillon depuis un candidat confirmé.</div>'
+    : '<div class="tablewrap"><table><thead><tr><th>Titre</th><th>Niche</th><th>Prix</th><th>Marge nette</th><th>Visuels</th><th>Statut</th><th></th></tr></thead><tbody>' +
+      state.listings.map(function (l) {
+        var m = margin(l.priceCents, l.costCents);
+        return "<tr><td><b>" + esc(l.title || "(sans titre)") + "</b>" + (l.test ? " <span class='badge amber'>TEST_PREVIEW</span>" : "") + "<br><span class='small muted'>" + esc(l.id) + "</span></td>" +
+          "<td>" + esc(nicheLabel(l.niche)) + "</td>" +
+          "<td>" + fmtEUR(l.priceCents) + "</td>" +
+          "<td>" + (m === null ? "—" : fmtPct(m)) + "</td>" +
+          "<td>" + visualsCount(l) + "/5" + (l.realPhoto ? " · photo réelle" : " · <span class='qa-fail'>pas de photo réelle</span>") + "</td>" +
+          "<td>" + statusBadge(l.status) + "</td>" +
+          "<td><button class='btn ghost small' onclick=\"selectListing('" + l.id + "')\">Détail</button></td></tr>";
+      }).join("") + "</tbody></table></div>";
+  return '' +
+  '<div class="page-head"><span class="kicker">01 — Pilotage · Brouillon → validation humaine → publication</span><h1>Annonces</h1><p>Chaque annonce passe par un brouillon, une relecture humaine explicite, puis la publication. Les annonces générées par bot sans intervention humaine sont interdites par Etsy (Seller Handbook, mise à jour IA 22/10/2026).</p></div>' +
+  '<div class="card"><h2>' + state.listings.length + ' annonce(s)</h2>' + rows + '</div>' +
+  detail;
+}
+function selectListing(id) {
+  selectedListingId = id;
+  render();
+  var el = $("listing-detail");
+  if (el) el.scrollIntoView();
+}
+function updateTitleCounter() {
+  var ta = $("draft-title");
+  if (!ta) return;
+  var c = $("title-counter");
+  if (c) {
+    c.textContent = ta.value.length + " / 140 caractères";
+    c.classList.toggle("over", ta.value.length > 140);
+  }
+}
+function renderListingDetail(l) {
+  var m = margin(l.priceCents, l.costCents);
+  var checks = guardrails(l);
+  var checksHtml = checks.map(function (c) {
+    return '<div class="checkline"><span class="' + (c.ok ? "qa-pass" : "qa-fail") + '">' + (c.ok ? "✓" : "✗") + '</span><div><b>' + esc(c.label) + '</b></div></div>';
+  }).join("");
+  var tagsHtml = "";
+  for (var i = 0; i < 13; i++) {
+    var t = (l.tags && l.tags[i]) || "";
+    tagsHtml += '<label for="tag-' + i + '">Tag ' + (i + 1) + ' (≤ 20 car.)</label>' +
+      '<input type="text" id="tag-' + i + '" value="' + esc(t) + '" maxlength="20" oninput="saveListingField(\'' + l.id + '\')">';
+  }
+  var statusBtns = "";
+  if (l.status === "DRAFT" || l.status === "TEST_PREVIEW") {
+    statusBtns = '<button class="btn" onclick="markReady(\'' + l.id + '\')">Marquer PRÊTE (après relecture)</button> ';
+  }
+  if (l.status === "READY") {
+    statusBtns = '<button class="btn ghost" onclick="goRoute(\'publication\')">Aller à la Publication →</button> ';
+  }
+  return '' +
+  '<div class="card" id="listing-detail"><h2>Détail — ' + esc(l.title || "(sans titre)") + '</h2>' +
+  '<div class="banner info"><b>Statut : ' + esc(l.status) + (l.test ? ' — annonce de démonstration TEST_PREVIEW, jamais publiable pour de vrai' : '') + '.</b>' +
+  '<p>Niche : ' + esc(nicheLabel(l.niche)) + ' · Type : ' + (l.kind === "digital" ? "Téléchargement numérique" : "Art mural POD (Gelato)") + ' · Marge cible : ' + esc(NICHES.filter(function (n) { return n.key === l.niche; })[0].targetLabel) + '</p></div>' +
+  '<label for="draft-title">Titre (≤ 140 caractères)</label>' +
+  '<input type="text" id="draft-title" value="' + esc(l.title) + '" maxlength="160" oninput="updateTitleCounter(); saveListingField(\'' + l.id + '\')">' +
+  '<div class="counter" id="title-counter"></div>' +
+  '<div class="grid two"><div>' +
+    '<label for="draft-price">Prix de vente (€)</label>' +
+    '<input type="number" id="draft-price" step="0.01" min="0" value="' + (l.priceCents / 100).toFixed(2) + '" onchange="saveListingField(\'' + l.id + '\')">' +
+    '<label for="draft-cost">Coût produit (€) — 0 € pour le numérique ; coût Gelato (impression + livraison) pour le POD</label>' +
+    '<input type="number" id="draft-cost" step="0.01" min="0" value="' + (l.costCents / 100).toFixed(2) + '" onchange="saveListingField(\'' + l.id + '\')">' +
+    '<label for="draft-competitor">Prix du meilleur concurrent (€, facultatif)</label>' +
+    '<input type="number" id="draft-competitor" step="0.01" min="0" value="' + (l.competitorCents ? (l.competitorCents / 100).toFixed(2) : "") + '" onchange="saveListingField(\'' + l.id + '\')">' +
+    '<div class="btnrow"><button class="btn ghost small" onclick="applySuggestedPrice(\'' + l.id + '\')">Appliquer le prix suggéré par le moteur</button></div>' +
+  '</div><div>' +
+    '<label>Taxonomie Etsy</label>' +
+    '<div class="rowline"><dt>ID taxonomie</dt><dd>' + esc(l.taxonomy.id || "—") + '</dd></div>' +
+    '<div class="rowline"><dt>Catégorie</dt><dd>' + esc(l.taxonomy.name || "—") + '</dd></div>' +
+    '<div class="rowline"><dt>Vérifiée</dt><dd>' + (l.taxonomy.verified ? '<span class="qa-pass">Oui</span>' : '<span class="qa-fail">Non — à vérifier dans la taxonomie Etsy</span>') + '</dd></div>' +
+    '<div class="btnrow"><button class="btn ghost small" onclick="toggleTaxonomy(\'' + l.id + '\')">' + (l.taxonomy.verified ? "Marquer non vérifiée" : "Marquer vérifiée (après contrôle)") + '</button></div>' +
+    '<p class="hint">La vérification de la taxonomie se fait dans le Seller Handbook / le gestionnaire de boutique Etsy. L\'outil ne l\'invente pas.</p>' +
+  '</div></div>' +
+  '<h3 style="margin-top:16px">Frais et marge (vrais frais Etsy France)</h3>' +
+  '<dl>' +
+    '<div class="rowline"><dt>Prix de vente</dt><dd>' + fmtEUR(l.priceCents) + '</dd></div>' +
+    '<div class="rowline"><dt>Frais Etsy HT (11,64 % + 0,30 € + 0,20 $)</dt><dd>− ' + fmtEUR(feeHTCents(l.priceCents)) + '</dd></div>' +
+    '<div class="rowline"><dt>Frais Etsy TTC (TVA 20 % sur les frais)</dt><dd>− ' + fmtEUR(feeTTCCents(l.priceCents)) + '</dd></div>' +
+    '<div class="rowline"><dt>Coût produit</dt><dd>− ' + fmtEUR(l.costCents) + '</dd></div>' +
+    '<div class="rowline"><dt>Net (après frais HT)</dt><dd>' + fmtEUR(netCents(l.priceCents, l.costCents)) + '</dd></div>' +
+    '<div class="rowline"><dt>Marge nette (frais HT)</dt><dd>' + (m === null ? "—" : fmtPct(m)) + ' — cible ' + esc(NICHES.filter(function (n) { return n.key === l.niche; })[0].targetLabel) + '</dd></div>' +
+    '<div class="rowline"><dt>Marge nette (frais TTC)</dt><dd>' + (l.priceCents ? fmtPct((l.priceCents - feeTTCCents(l.priceCents) - l.costCents) / l.priceCents) : "—") + '</dd></div>' +
+  '</dl>' +
+  '<h3 style="margin-top:16px">Tags (13, ≤ 20 caractères chacun)</h3>' + tagsHtml +
+  '<h3 style="margin-top:16px">Déclarations Etsy</h3>' +
+  '<div class="checkline"><input type="checkbox" id="attr-who" ' + (l.attrs.whoMade ? "checked" : "") + ' onchange="saveListingField(\'' + l.id + '\')"><div><b>who_made</b> — fait par moi (Taous)</div></div>' +
+  '<div class="checkline"><input type="checkbox" id="attr-when" ' + (l.attrs.whenMade ? "checked" : "") + ' onchange="saveListingField(\'' + l.id + '\')"><div><b>when_made</b> — date de création renseignée</div></div>' +
+  '<div class="checkline"><input type="checkbox" id="attr-supply" ' + (l.attrs.isSupply ? "checked" : "") + ' onchange="saveListingField(\'' + l.id + '\')"><div><b>is_supply</b> — fourniture créative (cocher seulement si c\'est une fourniture)</div></div>' +
+  '<div class="checkline"><input type="checkbox" id="attr-mat" ' + (l.attrs.materials ? "checked" : "") + ' onchange="saveListingField(\'' + l.id + '\')"><div><b>Matières / contenu</b> — matières et contenu listés honnêtement</div></div>' +
+  '<div class="checkline"><input type="checkbox" id="attr-partner" ' + (l.attrs.partnerDeclared ? "checked" : "") + ' onchange="saveListingField(\'' + l.id + '\')"><div><b>Partenaire de production déclaré</b> — Gelato (obligatoire pour le POD)</div></div>' +
+  '<div class="checkline"><input type="checkbox" id="attr-ai" ' + (l.attrs.aiDeclared ? "checked" : "") + ' onchange="saveListingField(\'' + l.id + '\')"><div><b>Usage de l\'IA déclaré</b> — à cocher si une IA a aidé à créer le design</div></div>' +
+  '<h3 style="margin-top:16px">Description (texte brut Etsy — pas de HTML)</h3>' +
+  '<textarea id="draft-desc" style="min-height:160px" onchange="saveListingField(\'' + l.id + '\')">' + esc(l.description || "") + '</textarea>' +
+  '<div class="btnrow"><button class="btn ghost small" onclick="generateDescription(\'' + l.id + '\')">Générer la description (modèle structuré)</button></div>' +
+  '<p class="hint">Modèle : ce que c\'est · ce que vous recevez · comment ça marche · dimensions / format · livraison · retours. Valeur absente = « Not stated by the supplier » — rien n\'est inventé.</p>' +
+  '<h3 style="margin-top:16px">Validation humaine (obligatoire)</h3>' +
+  '<div class="checkline"><input type="checkbox" id="human-ok" ' + (l.humanValidated ? "checked" : "") + ' onchange="saveListingField(\'' + l.id + '\')"><div><b>J\'ai relu cette annonce en entier</b> — titre, prix, description, visuels — et je la valide. Sans cette case, aucune publication n\'est possible.</div></div>' +
+  '<h3 style="margin-top:16px">Gardes-fous de publication</h3>' + checksHtml +
+  '<div class="btnrow">' + statusBtns + '<button class="btn ghost" onclick="goRoute(\'visuels\')">Vérifier les visuels →</button></div>' +
+  '</div>';
+}
+function saveListingField(id) {
+  var l = listingById(id);
+  if (!l) return;
+  var t = $("draft-title"); if (t) l.title = t.value;
+  var p = $("draft-price"); if (p) l.priceCents = Math.round(parseFloat(p.value || "0") * 100);
+  var c = $("draft-cost"); if (c) l.costCents = Math.round(parseFloat(c.value || "0") * 100);
+  var cp = $("draft-competitor"); if (cp) l.competitorCents = Math.round(parseFloat(cp.value || "0") * 100);
+  var d = $("draft-desc"); if (d) l.description = d.value;
+  var tags = [];
+  for (var i = 0; i < 13; i++) {
+    var ti = $("tag-" + i);
+    if (ti) tags.push(ti.value.trim());
+  }
+  l.tags = tags.filter(function (x) { return x.length > 0; });
+  var w = $("attr-who"); if (w) l.attrs.whoMade = w.checked;
+  var wh = $("attr-when"); if (wh) l.attrs.whenMade = wh.checked;
+  var s = $("attr-supply"); if (s) l.attrs.isSupply = s.checked;
+  var mt = $("attr-mat"); if (mt) l.attrs.materials = mt.checked;
+  var pa = $("attr-partner"); if (pa) l.attrs.partnerDeclared = pa.checked;
+  var ai = $("attr-ai"); if (ai) l.attrs.aiDeclared = ai.checked;
+  var h = $("human-ok"); if (h) l.humanValidated = h.checked;
+  saveState();
+}
+function applySuggestedPrice(id) {
+  var l = listingById(id);
+  if (!l) return;
+  var s = suggestPrice(l.costCents, l.niche, l.competitorCents || 0);
+  l.priceCents = s.priceCents;
+  audit("price.suggest", "Prix suggéré appliqué à « " + l.title + " » : " + fmtEUR(s.priceCents) + (s.competitive === false ? " — NON COMPÉTITIVE (concurrent trop bas)" : ""));
+  saveState().then(function () { render(); });
+}
+function toggleTaxonomy(id) {
+  var l = listingById(id);
+  if (!l) return;
+  l.taxonomy.verified = !l.taxonomy.verified;
+  audit("listing.taxonomy", "Taxonomie « " + l.title + " » : vérifiée = " + l.taxonomy.verified);
+  saveState().then(function () { render(); });
+}
+function markReady(id) {
+  var l = listingById(id);
+  if (!l) return;
+  var missing = guardrails(l).filter(function (c) { return !c.ok; });
+  if (missing.length > 0) {
+    alert("Impossible de marquer PRÊTE — gardes-fous non satisfaits :\n\n" + missing.map(function (c) { return "• " + c.label; }).join("\n"));
+    return;
+  }
+  l.status = "READY";
+  audit("listing.ready", "Annonce PRÊTE : « " + l.title + " ».");
+  saveState().then(function () { render(); });
+}
+function generateDescription(id) {
+  var l = listingById(id);
+  if (!l) return;
+  var lines = [];
+  lines.push("CE QUE C'EST");
+  lines.push(l.title);
+  lines.push("");
+  lines.push("CE QUE VOUS RECEVEZ");
+  if (l.kind === "digital") {
+    lines.push("Fichiers numériques à télécharger et à imprimer chez vous. Aucun article physique ne sera expédié.");
+  } else {
+    lines.push("Poster imprimé en fine art par notre partenaire de production Gelato (production locale UE), expédié depuis la France.");
+  }
+  lines.push("");
+  lines.push("COMMENT ÇA MARCHE");
+  if (l.kind === "digital") {
+    lines.push("1. Achetez l'annonce. 2. Téléchargez vos fichiers depuis Etsy. 3. Imprimez à la maison ou chez un imprimeur.");
+  } else {
+    lines.push("1. Choisissez votre format. 2. Nous lançons l'impression chez Gelato. 3. Expédition suivie depuis la France sous 3 jours ouvrés.");
+  }
+  lines.push("");
+  lines.push("FORMAT / DIMENSIONS");
+  lines.push(l.kind === "digital" ? "PDF A4 + A5, 52 semaines." : "50×70 cm, papier fine art. Autres formats sur demande.");
+  lines.push("");
+  lines.push("LIVRAISON");
+  lines.push(l.kind === "digital" ? "Téléchargement immédiat après achat." : "Expédition depuis la France, préparation 3 jours ouvrés, livraison suivie.");
+  lines.push("");
+  lines.push("RETOURS");
+  lines.push(l.kind === "digital" ? "Les téléchargements numériques ne sont pas remboursables (article numérique)." : "Retours acceptés sous 30 jours, frais de retour à la charge de l'acheteur. Rétractation UE : 14 jours.");
+  lines.push("");
+  lines.push("Fait avec soin en France — design original, pas de revente.");
+  l.description = lines.join("\n");
+  audit("listing.description", "Description générée (modèle structuré) pour « " + l.title + " ».");
+  saveState().then(function () { render(); });
+}
+
+/* ================================================================
+   5. PRIX (moteur par niche, vrais frais)
+   ================================================================ */
+function renderPrix() {
+  return '' +
+  '<div class="page-head"><span class="kicker">02 — Suivi · Moteur de prix</span><h1>Prix</h1><p>Calcul avec les vrais frais Etsy France : 11,64 % + 0,30 € + 0,20 $ par vente (HT), TVA 20 % sur les frais, Offsite Ads 15 % / 12 % si activé. Arrondi à ,99 vers le haut, 2 € sous le concurrent si possible — sinon la fiche est marquée non compétitive.</p></div>' +
+  '<div class="card"><h2>Calculer un prix</h2>' +
+    '<label for="px-niche">Niche</label>' +
+    '<select id="px-niche"><option value="numerique">Téléchargements numériques — marge cible ≥ 80 %</option><option value="art-mural">Art mural en POD — marge cible ≥ 50–55 %</option></select>' +
+    '<label for="px-cost">Coût produit (€) — 0 € pour le numérique ; coût Gelato (impression + livraison) pour le POD</label>' +
+    '<input type="number" id="px-cost" step="0.01" min="0" value="0">' +
+    '<label for="px-comp">Prix du meilleur concurrent (€, facultatif)</label>' +
+    '<input type="number" id="px-comp" step="0.01" min="0" placeholder="Ex. 39,99">' +
+    '<div class="checkline"><input type="checkbox" id="px-offsite"><div><b>Vente via Offsite Ads</b> — ajoute 15 % de frais (12 % au-delà de 10 000 $ de ventes Offsite)</div></div>' +
+    '<div class="btnrow"><button class="btn" onclick="computePrice()">Calculer le prix suggéré</button></div>' +
+    '<div id="px-result" style="margin-top:16px"></div></div>' +
+  '<div class="card"><h2>Règles appliquées</h2><dl>' +
+    '<div class="rowline"><dt>Frais Etsy HT</dt><dd>11,64 % + 0,30 € + 0,20 $</dd></div>' +
+    '<div class="rowline"><dt>TVA sur les frais</dt><dd>20 % (affichée pour information)</dd></div>' +
+    '<div class="rowline"><dt>Arrondi</dt><dd>,99 vers le haut</dd></div>' +
+    '<div class="rowline"><dt>Concurrent</dt><dd>2 € sous le meilleur concurrent si la marge cible tient</dd></div>' +
+    '<div class="rowline"><dt>Seuil premium</dt><dd>120 € — grands formats uniquement, pas un plancher</dd></div>' +
+    '<div class="rowline"><dt>Plancher</dt><dd>Aucun : les niches numériques vendent à 3–25 €, l\'art mural à 30–90 €</dd></div>' +
+  '</dl></div>';
+}
+function computePrice() {
+  var niche = $("px-niche").value;
+  var cost = Math.round(parseFloat($("px-cost").value || "0") * 100);
+  var comp = Math.round(parseFloat($("px-comp").value || "0") * 100);
+  var offsite = $("px-offsite").checked;
+  var savedOffsite = state.settings.offsiteAds;
+  state.settings.offsiteAds = offsite;
+  var s = suggestPrice(cost, niche, comp);
+  var feeHT = feeHTCents(s.priceCents);
+  var feeTTC = feeTTCCents(s.priceCents);
+  var m = margin(s.priceCents, cost);
+  var mTTC = (s.priceCents - feeTTC - cost) / s.priceCents;
+  var compNote = "";
+  if (comp > 0) {
+    compNote = s.competitive === true
+      ? '<div class="rowline"><dt>Position concurrentielle</dt><dd><span class="qa-pass">Compétitive</span> — 2 € sous le concurrent (' + fmtEUR(comp) + ')</dd></div>'
+      : '<div class="rowline"><dt>Position concurrentielle</dt><dd><span class="qa-fail">NON COMPÉTITIVE</span> — le prix concurrent (' + fmtEUR(comp) + ') ne laisse pas la marge cible ; prix maintenu au niveau de la marge</dd></div>';
+  }
+  var premiumNote = s.priceCents >= PREMIUM_THRESHOLD_EUR * 100
+    ? '<p class="small muted">Prix ≥ 120 € : seuil « premium » (grands formats).</p>' : "";
+  $("px-result").innerHTML =
+    '<dl>' +
+    '<div class="rowline"><dt>Prix suggéré</dt><dd><b>' + fmtEUR(s.priceCents) + '</b></dd></div>' +
+    '<div class="rowline"><dt>Marge cible (' + esc(nicheLabel(niche)) + ')</dt><dd>' + fmtPct(s.target) + '</dd></div>' +
+    '<div class="rowline"><dt>Frais Etsy HT</dt><dd>− ' + fmtEUR(feeHT) + '</dd></div>' +
+    '<div class="rowline"><dt>Frais Etsy TTC</dt><dd>− ' + fmtEUR(feeTTC) + '</dd></div>' +
+    '<div class="rowline"><dt>Coût produit</dt><dd>− ' + fmtEUR(cost) + '</dd></div>' +
+    '<div class="rowline"><dt>Net par vente (frais HT)</dt><dd>' + fmtEUR(s.priceCents - feeHT - cost) + '</dd></div>' +
+    '<div class="rowline"><dt>Marge nette (frais HT)</dt><dd>' + fmtPct(m) + '</dd></div>' +
+    '<div class="rowline"><dt>Marge nette (frais TTC)</dt><dd>' + fmtPct(mTTC) + '</dd></div>' +
+    compNote +
+    '</dl>' + premiumNote;
+  state.settings.offsiteAds = savedOffsite;
+  audit("price.compute", "Prix calculé : " + fmtEUR(s.priceCents) + " (" + nicheLabel(niche) + ", coût " + fmtEUR(cost) + ").");
+  saveState();
+}
+
+/* ================================================================
+   6. VISUELS (5 emplacements fixes + photo réelle obligatoire)
+   ================================================================ */
+function renderVisuels() {
+  var cards = state.listings.map(function (l) {
+    var slots = VISUAL_SLOTS.map(function (s) {
+      var on = !!(l.visuals && l.visuals[s.key]);
+      return '<div class="checkline"><input type="checkbox" ' + (on ? "checked" : "") + ' onchange="toggleVisual(\'' + l.id + '\',\'' + s.key + '\')"><div><b>' + esc(s.label) + '</b><br><span class="small muted">' + esc(s.note) + '</span></div></div>';
+    }).join("");
+    var heroW = (l.visualWidths && l.visualWidths.hero) || 0;
+    return '<div class="card"><h2>' + esc(l.title || "(sans titre)") + ' ' + statusBadge(l.status) + '</h2>' +
+      slots +
+      '<label for="hero-w-' + l.id + '">Largeur de la 1re photo (px) — minimum 635 px, 2 000 px recommandé</label>' +
+      '<input type="number" id="hero-w-' + l.id + '" min="0" step="1" value="' + heroW + '" onchange="setHeroWidth(\'' + l.id + '\')">' +
+      '<h3 style="margin-top:16px">Photo réelle non retouchée (obligatoire)</h3>' +
+      '<div class="checkline"><input type="checkbox" id="real-' + l.id + '" ' + (l.realPhoto ? "checked" : "") + ' onchange="toggleRealPhoto(\'' + l.id + '\')"><div><b>Au moins une photo réelle, non retouchée, du produit</b><br><span class="small muted">Exigence Etsy (renforcement début 2027) : les visuels 100 % IA ne suffisent pas. Pour le POD : commander un échantillon Gelato et le photographier avant de scaler.</span></div></div>' +
+      '<label for="real-note-' + l.id + '">Note sur la photo réelle</label>' +
+      '<input type="text" id="real-note-' + l.id + '" value="' + esc(l.realPhotoNote || "") + '" placeholder="Ex. photo du poster imprimé, prise le…" onchange="setRealNote(\'' + l.id + '\')">' +
+      '<p style="margin-top:10px"><b>' + visualsCount(l) + '/5 visuels</b> · 1re photo : ' + (heroW >= 2000 ? '<span class="qa-pass">' + heroW + ' px — recommandé</span>' : heroW >= 635 ? '<span class="qa-pass">' + heroW + ' px — conforme</span>' : '<span class="qa-fail">' + (heroW || 0) + ' px — insuffisant (min. 635 px)</span>') + ' · Photo réelle : ' + (l.realPhoto ? '<span class="qa-pass">Oui</span>' : '<span class="qa-fail">Non — publication bloquée</span>') + '</p>' +
+      '</div>';
+  }).join("");
+  return '' +
+  '<div class="page-head"><span class="kicker">02 — Suivi · 5 emplacements fixes</span><h1>Visuels</h1><p>Chaque annonce doit avoir 5 visuels aux emplacements fixes. La 1re photo fait au moins 635 px (2 000 px recommandé). Au moins UNE photo réelle non retouchée du produit est obligatoire — sans elle, la publication est bloquée.</p></div>' +
+  (cards || '<div class="card"><div class="empty">Aucune annonce.</div></div>');
+}
+function toggleVisual(id, key) {
+  var l = listingById(id);
+  if (!l) return;
+  l.visuals[key] = !l.visuals[key];
+  audit("visual.toggle", "Visuel « " + key + " » de « " + l.title + " » : " + (l.visuals[key] ? "présent" : "absent"));
+  saveState().then(function () { render(); });
+}
+function setHeroWidth(id) {
+  var l = listingById(id);
+  if (!l) return;
+  var v = parseInt(($("hero-w-" + id) || {}).value || "0", 10);
+  l.visualWidths.hero = isNaN(v) ? 0 : v;
+  if (l.visualWidths.hero >= 635) l.visuals.hero = true;
+  saveState().then(function () { render(); });
+}
+function toggleRealPhoto(id) {
+  var l = listingById(id);
+  if (!l) return;
+  l.realPhoto = !l.realPhoto;
+  audit("visual.realphoto", "Photo réelle de « " + l.title + " » : " + (l.realPhoto ? "oui" : "non"));
+  saveState().then(function () { render(); });
+}
+function setRealNote(id) {
+  var l = listingById(id);
+  if (!l) return;
+  l.realPhotoNote = ($("real-note-" + id) || {}).value || "";
+  saveState();
+}
+
+/* ================================================================
+   7. PUBLICATION (gardes-fous + validation humaine + simulation)
+   ================================================================ */
+function renderPublication() {
+  var lim = publishLimits();
+  var limitsHtml = '<dl>' +
+    '<div class="rowline"><dt>Dernière publication</dt><dd>' + (lim.lastAt ? fmtDate(lim.lastAt) + " (" + lim.sinceLastMin + " min)" : "Aucune") + '</dd></div>' +
+    '<div class="rowline"><dt>Minimum 1 h entre deux publications</dt><dd>' + (lim.hourOk ? '<span class="qa-pass">Respecté</span>' : '<span class="qa-fail">Bloqué — attendre 1 h (leçon de l\'incident eBay du 26/11/2026)</span>') + '</dd></div>' +
+    '<div class="rowline"><dt>Aujourd\'hui</dt><dd>' + lim.todayCount + ' / 5 ' + (lim.todayOk ? '<span class="qa-pass">OK</span>' : '<span class="qa-fail">Limite atteinte</span>') + '</dd></div>' +
+    '<div class="rowline"><dt>Ce mois-ci</dt><dd>' + lim.monthCount + ' / 150 ' + (lim.monthOk ? '<span class="qa-pass">OK</span>' : '<span class="qa-fail">Limite atteinte</span>') + '</dd></div>' +
+    '</dl>';
+  var accountHtml = state.settings.shopConfirmed
+    ? '<div class="banner ok"><b>Compte vendeur confirmé.</b><p>Boutique : ' + esc(state.settings.shopName || "—") + '. La publication réelle reste désactivée dans cette version web (aucun appel réseau) — utilisez la version Node / l\'API Etsy une fois les clés saisies.</p></div>'
+    : '<div class="banner"><b>Compte vendeur non confirmé — publication réelle impossible.</b><p>Boutique Etsy non ouverte, aucune clé API enregistrée. Seule la <b>simulation locale</b> est disponible : elle vérifie tous les gardes-fous et journalise une publication simulée, sans créer aucune annonce réelle.</p></div>';
+  var rows = state.listings.map(function (l) {
+    var checks = guardrails(l);
+    var ok = checks.every(function (c) { return c.ok; });
+    var checksHtml = checks.map(function (c) {
+      return '<div class="small">' + (c.ok ? '<span class="qa-pass">✓</span>' : '<span class="qa-fail">✗</span>') + ' ' + esc(c.label) + '</div>';
+    }).join("");
+    var btn = "";
+    if (l.status === "PUBLISHED") {
+      btn = "<span class='badge green'>PUBLIÉE" + (l.simulated ? " (SIMULATION)" : "") + "</span>";
+    } else if (!ok) {
+      btn = "<button class='btn' disabled title='Gardes-fous non satisfaits'>Publier (bloqué)</button>";
+    } else if (!lim.hourOk || !lim.todayOk || !lim.monthOk) {
+      btn = "<button class='btn' disabled title='Limite de publication atteinte'>Publier (limite)</button>";
+    } else if (publishArmedId === l.id) {
+      btn = "<button class='btn danger' onclick=\"confirmPublish('" + l.id + "')\">Oui, publier (simulation)</button> <button class='btn ghost small' onclick=\"disarmPublish()\">Annuler</button>";
+    } else {
+      btn = "<button class='btn' onclick=\"armPublish('" + l.id + "')\">Armer la publication</button>";
+    }
+    return '<div class="card"><h2>' + esc(l.title || "(sans titre)") + ' ' + statusBadge(l.status) + (l.test ? ' <span class="badge amber">TEST_PREVIEW</span>' : '') + '</h2>' +
+      '<p class="small muted">' + fmtEUR(l.priceCents) + ' · marge nette ' + fmtPct(margin(l.priceCents, l.costCents)) + ' · ' + visualsCount(l) + '/5 visuels' + (l.realPhoto ? ' · photo réelle' : ' · pas de photo réelle') + '</p>' +
+      checksHtml +
+      '<div class="btnrow">' + btn + ' <button class="btn ghost small" onclick="selectListing(\'' + l.id + '\'); goRoute(\'annonces\')">Voir le détail →</button></div>' +
+      (publishArmedId === l.id ? '<p class="small" style="margin-top:10px"><b>Publication armée.</b> Vérifiez une dernière fois le titre, le prix et les visuels. La publication est une <b>simulation locale</b> : aucune annonce réelle n\'est créée sur Etsy.</p>' : '') +
+      '</div>';
+  }).join("");
+  var histHtml = state.publishes.length === 0
+    ? '<div class="empty">Aucune publication (même simulée) pour le moment.</div>'
+    : '<div class="tablewrap"><table><thead><tr><th>Heure</th><th>Annonce</th><th>Type</th></tr></thead><tbody>' +
+      state.publishes.slice().reverse().map(function (p) {
+        var l = listingById(p.listingId);
+        return "<tr><td>" + fmtDate(p.at) + "</td><td>" + esc(l ? l.title : p.listingId) + "</td><td>SIMULATION</td></tr>";
+      }).join("") + "</tbody></table></div>";
+  return '' +
+  '<div class="page-head"><span class="kicker">02 — Suivi · Brouillon → validation humaine → publication</span><h1>Publication</h1><p>Publication annonce par annonce, en deux étapes (armement + confirmation). Maximum 5 par jour, 150 par mois, minimum 1 heure entre deux publications. En attendant l\'ouverture de la boutique et les clés API, tout est simulé localement.</p></div>' +
+  accountHtml +
+  '<div class="card"><h2>Limites de publication</h2>' + limitsHtml + '</div>' +
+  (rows || '<div class="card"><div class="empty">Aucune annonce en attente de publication.</div></div>') +
+  '<div class="card"><h2>Journal des publications</h2>' + histHtml + '</div>';
+}
+function armPublish(id) {
+  publishArmedId = id;
+  render();
+}
+function disarmPublish() {
+  publishArmedId = null;
+  render();
+}
+function confirmPublish(id) {
+  var l = listingById(id);
+  if (!l) return;
+  if (!guardrailsPass(l)) { alert("Gardes-fous non satisfaits — publication refusée."); publishArmedId = null; render(); return; }
+  var lim = publishLimits();
+  if (!lim.hourOk) { alert("Publication refusée : moins d'1 heure depuis la dernière publication (leçon de l'incident eBay du 26/11/2026)."); publishArmedId = null; render(); return; }
+  if (!lim.todayOk) { alert("Publication refusée : limite de 5 publications par jour atteinte."); publishArmedId = null; render(); return; }
+  if (!lim.monthOk) { alert("Publication refusée : limite de 150 publications par mois atteinte."); publishArmedId = null; render(); return; }
+  l.status = "PUBLISHED";
+  l.publishedAt = Date.now();
+  l.simulated = true;
+  state.publishes.push({ at: Date.now(), listingId: id, simulated: true });
+  publishArmedId = null;
+  audit("publish.simulated", "Publication SIMULÉE de « " + l.title + " » (" + fmtEUR(l.priceCents) + "). Aucune annonce réelle créée.");
+  saveState().then(function () { render(); });
+}
+
+/* ================================================================
+   8. GELATO (partenaire POD — production UE)
+   ================================================================ */
+function renderGelato() {
+  var costsHtml = '<div class="tablewrap"><table><thead><tr><th>Produit</th><th>Impression</th><th>Livraison</th><th>Coût total</th><th>Hub</th></tr></thead><tbody>' +
+    GELATO_COSTS.map(function (g) {
+      return "<tr><td>" + esc(g.product) + "</td><td>" + fmtEUR2(g.production) + "</td><td>" + fmtEUR2(g.shipping) + "</td><td><b>" + fmtEUR2(g.total) + "</b></td><td>" + esc(g.hub) + "</td></tr>";
+    }).join("") + "</tbody></table></div>";
+  return '' +
+  '<div class="page-head"><span class="kicker">02 — Suivi · Partenaire de production</span><h1>Gelato</h1><p>Partenaire de production (POD) pour l\'art mural : production locale dans l\'UE, 140+ hubs, API REST, intégration Etsy native, plan gratuit. Seul le POD de TON design est éligible sur Etsy — la revente est interdite.</p></div>' +
+  '<div class="card"><h2>Statut</h2><dl>' +
+    '<div class="rowline"><dt>Connexion Gelato</dt><dd>' + (gelatoConnected() ? statusBadge("CONNECTED") : statusBadge("NOT_CONNECTED")) + '</dd></div>' +
+    '<div class="rowline"><dt>Clé API</dt><dd>' + (gelatoConnected() ? "Enregistrée (4 derniers : " + esc(state.apiKeys.GELATO_API_KEY.slice(-4)) + ")" : "Non enregistrée — à saisir dans Réglages") + '</dd></div>' +
+    '<div class="rowline"><dt>Mockups</dt><dd>Non disponibles hors ligne — générés via l\'API Gelato une fois connecté</dd></div>' +
+  '</dl>' +
+  '<p class="small muted" style="margin-top:10px">Sans clé API : aucune donnée Gelato réelle n\'est affichée. Les coûts ci-dessous sont des estimations à confirmer dans le tableau de bord Gelato.</p></div>' +
+  '<div class="card"><h2>Coûts estimés [ESTIMÉ]</h2>' + costsHtml +
+  '<p class="small muted" style="margin-top:10px">Coûts [ESTIMÉ] — impression + livraison vers la France. À confirmer dans le tableau de bord Gelato avant de fixer un prix. Le moteur de prix utilise le coût que vous saisissez par annonce.</p>' +
+  '<div class="btnrow"><button class="btn ghost" onclick="goRoute(\'prix\')">Calculer un prix POD →</button></div></div>' +
+  '<div class="card"><h2>À faire avant de scaler</h2><dl>' +
+    '<div class="rowline"><dt>Échantillons Gelato</dt><dd>À commander (dépense à approuver par Taous)</dd></div>' +
+    '<div class="rowline"><dt>Photos réelles</dt><dd>Photographier les échantillons — visuels 100 % IA insuffisants</dd></div>' +
+    '<div class="rowline"><dt>Partenaire déclaré</dt><dd>Gelato doit être déclaré comme partenaire de production sur chaque annonce POD</dd></div>' +
+  '</dl></div>';
+}
+
+/* ================================================================
+   9. RÉGLAGES
+   ================================================================ */
+function renderReglages() {
+  var keysHtml = API_KEY_NAMES.map(function (name) {
+    var v = state.apiKeys[name] || "";
+    return '<label for="key-' + name + '">' + name + (v ? ' — enregistrée (4 derniers : ' + esc(v.slice(-4)) + ')' : ' — non enregistrée') + '</label>' +
+      '<input type="password" id="key-' + name + '" autocomplete="off" placeholder="Saisir la clé (masquée, jamais affichée en clair)">' +
+      '<div class="btnrow"><button class="btn ghost small" onclick="saveApiKey(\'' + name + '\')">Enregistrer</button>' +
+      (v ? ' <button class="btn ghost small" onclick="clearApiKey(\'' + name + '\')">Effacer</button>' : '') + '</div>';
+  }).join("");
+  return '' +
+  '<div class="page-head"><span class="kicker">03 — Système</span><h1>Réglages</h1><p>Clés API, boutique, GPSR, profils livraison et retours, identité vendeur. Tout est chiffré sur cet appareil. Aucune clé n\'est jamais affichée en clair ni envoyée.</p></div>' +
+  '<div class="card"><h2>Identité vendeur</h2><dl>' +
+    '<div class="rowline"><dt>Nom</dt><dd>' + esc(state.settings.sellerName) + '</dd></div>' +
+    '<div class="rowline"><dt>Nom commercial</dt><dd>' + esc(state.settings.sellerTradeName) + '</dd></div>' +
+    '<div class="rowline"><dt>SIRET (micro-entreprise)</dt><dd>' + esc(state.settings.sellerSiret) + '</dd></div>' +
+  '</dl></div>' +
+  '<div class="card"><h2>Boutique Etsy</h2>' +
+    '<label for="shop-name">Nom de la boutique</label>' +
+    '<input type="text" id="shop-name" value="' + esc(state.settings.shopName) + '" placeholder="Ex. AtelierTaous" onchange="saveShopSettings()">' +
+    '<div class="checkline"><input type="checkbox" id="shop-confirmed" ' + (state.settings.shopConfirmed ? "checked" : "") + ' onchange="saveShopSettings()"><div><b>Boutique ouverte et confirmée</b><br><span class="small muted">À cocher seulement quand la boutique Etsy est réellement ouverte et que Taous l\'a confirmée. L\'ouverture peut entraîner des frais.</span></div></div>' +
+    '<label for="fx-rate">Taux EUR → USD (1 € = … $) — sert au calcul de la redevance d\'annonce de 0,20 $</label>' +
+    '<input type="number" id="fx-rate" step="0.01" min="0" value="' + state.settings.fxEurUsd + '" onchange="saveShopSettings()">' +
+  '</div>' +
+  '<div class="card"><h2>GPSR — sécurité des produits (UE)</h2>' +
+    '<div class="rowline"><dt>Fabricant</dt><dd>' + esc(state.settings.gpsrManufacturer) + '</dd></div>' +
+    '<label for="gpsr-eu">Personne responsable UE (nom + coordonnées) — obligatoire pour vendre dans l\'UE</label>' +
+    '<input type="text" id="gpsr-eu" value="' + esc(state.settings.gpsrResponsibleEU) + '" placeholder="Nom, adresse e-mail ou postale dans l\'UE" onchange="saveShopSettings()">' +
+    '<p class="hint">Taous est le fabricant. La personne responsable UE doit être déclarée avant la première vente.</p></div>' +
+  '<div class="card"><h2>Profils livraison &amp; retours</h2><dl>' +
+    '<div class="rowline"><dt>Origine d\'expédition</dt><dd>' + esc(state.settings.shippingOrigin) + '</dd></div>' +
+    '<div class="rowline"><dt>Préparation</dt><dd>' + state.settings.shippingHandlingDays + ' jours ouvrés</dd></div>' +
+    '<div class="rowline"><dt>Retours</dt><dd>' + state.settings.returnsDays + ' jours, frais à la charge de l\'acheteur</dd></div>' +
+    '<div class="rowline"><dt>Rétractation UE</dt><dd>' + state.settings.withdrawalDays + ' jours</dd></div>' +
+  '</dl></div>' +
+  '<div class="card"><h2>Clés API</h2>' +
+    '<p class="small muted">Les clés se saisissent ici, sur cet appareil uniquement. Elles sont chiffrées avec votre mot de passe et ne quittent jamais la machine. Seuls les 4 derniers caractères sont affichés.</p>' +
+    keysHtml +
+    '<p class="hint">Clés Etsy : créez une application sur developers.etsy.com (Keystring + Shared Secret). Consentement OAuth par Taous lui-même. Clé Gelato : tableau de bord Gelato → API.</p></div>' +
+  '<div class="card"><h2>Mot de passe</h2>' +
+    '<label for="cp-old">Mot de passe actuel</label><input type="password" id="cp-old" autocomplete="current-password">' +
+    '<label for="cp-new">Nouveau mot de passe (≥ 8 caractères)</label><input type="password" id="cp-new" autocomplete="new-password">' +
+    '<label for="cp-new2">Confirmer le nouveau mot de passe</label><input type="password" id="cp-new2" autocomplete="new-password">' +
+    '<div class="btnrow"><button class="btn ghost" onclick="changePassword()">Changer le mot de passe</button></div>' +
+    '<p class="small" id="cp-msg"></p></div>' +
+  '<div class="card"><h2>Données</h2>' +
+    '<div class="btnrow"><button class="btn ghost" onclick="exportData(false)">Exporter (JSON clair)</button> <button class="btn ghost" onclick="exportData(true)">Exporter le coffre chiffré</button></div>' +
+    '<label for="import-file">Importer un fichier (JSON clair ou coffre chiffré)</label>' +
+    '<input type="file" id="import-file" accept=".json,application/json" onchange="importData(event)">' +
+    '<p class="small muted" id="data-msg"></p>' +
+    '<div class="btnrow"><button class="btn danger" onclick="resetAll(event)">Effacer toutes les données</button></div></div>';
+}
+function saveShopSettings() {
+  var n = $("shop-name"); if (n) state.settings.shopName = n.value.trim();
+  var c = $("shop-confirmed"); if (c) state.settings.shopConfirmed = c.checked;
+  var f = $("fx-rate"); if (f) state.settings.fxEurUsd = parseFloat(f.value) || 1.16;
+  var g = $("gpsr-eu"); if (g) state.settings.gpsrResponsibleEU = g.value.trim();
+  audit("settings.shop", "Réglages boutique mis à jour (confirmée = " + state.settings.shopConfirmed + ").");
+  saveState().then(function () { render(); });
+}
+function saveApiKey(name) {
+  var input = $("key-" + name);
+  var v = input ? input.value.trim() : "";
+  if (!v) { alert("Saisissez une clé."); return; }
+  state.apiKeys[name] = v;
+  if (input) input.value = "";
+  audit("apikey.save", "Clé " + name + " enregistrée (4 derniers : " + v.slice(-4) + ").");
+  saveState().then(function () { render(); });
+}
+function clearApiKey(name) {
+  if (!confirm("Effacer la clé " + name + " ?")) return;
+  state.apiKeys[name] = "";
+  audit("apikey.clear", "Clé " + name + " effacée.");
+  saveState().then(function () { render(); });
+}
+function downloadFile(filename, content) {
+  var blob = new Blob([content], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(a.href); }, 500);
+}
+function exportData(encrypted) {
+  if (encrypted) {
+    var meta = null, vault = null;
+    try { meta = localStorage.getItem(LS_META); vault = localStorage.getItem(LS_VAULT); } catch (e) {}
+    if (!meta || !vault) { alert("Coffre introuvable."); return; }
+    downloadFile("etsydesk-coffre.json", JSON.stringify({ type: "etsydesk-vault", meta: JSON.parse(meta), vault: JSON.parse(vault) }, null, 2));
+    audit("data.export", "Export du coffre chiffré.");
+  } else {
+    downloadFile("etsydesk-export.json", JSON.stringify(state, null, 2));
+    audit("data.export", "Export JSON clair.");
+  }
+  saveState();
+}
+function importData(ev) {
+  var file = ev.target.files && ev.target.files[0];
+  var msg = $("data-msg");
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function () {
+    var obj;
+    try { obj = JSON.parse(reader.result); } catch (e) { if (msg) msg.textContent = "Fichier illisible : JSON invalide."; return; }
+    if (obj && obj.type === "etsydesk-vault" && obj.meta && obj.vault) {
+      try {
+        localStorage.setItem(LS_META, JSON.stringify(obj.meta));
+        localStorage.setItem(LS_VAULT, JSON.stringify(obj.vault));
+      } catch (e) { if (msg) msg.textContent = "Impossible d'écrire le coffre."; return; }
+      alert("Coffre restauré. Déverrouillez-le avec le mot de passe de cette sauvegarde.");
+      location.reload();
+      return;
+    }
+    if (obj && obj.version === 1 && obj.settings) {
+      if (!confirm("Remplacer TOUTES les données actuelles par celles du fichier importé ?")) return;
+      state = obj;
+      audit("data.import", "Données importées depuis un fichier JSON clair.");
+      saveState().then(function () { render(); if (msg) msg.textContent = "Import terminé."; });
+      return;
+    }
+    if (msg) msg.textContent = "Fichier non reconnu (ni export clair EtsyDesk, ni coffre chiffré).";
+  };
+  reader.readAsText(file);
+  ev.target.value = "";
+}
+function changePassword() {
+  var oldP = $("cp-old").value, newP = $("cp-new").value, newP2 = $("cp-new2").value;
+  var msg = $("cp-msg");
+  var setMsg = function (t, ok) { if (msg) { msg.textContent = t; msg.style.color = ok ? "#6EE7B7" : "#FCA5A5"; } };
+  if (newP.length < 8) { setMsg("Le nouveau mot de passe doit contenir au moins 8 caractères."); return; }
+  if (newP !== newP2) { setMsg("Les deux nouveaux mots de passe ne correspondent pas."); return; }
+  var metaRaw = null;
+  try { metaRaw = localStorage.getItem(LS_META); } catch (e) {}
+  if (!metaRaw) { setMsg("Coffre introuvable."); return; }
+  var meta;
+  try { meta = JSON.parse(metaRaw); } catch (e) { setMsg("Coffre illisible."); return; }
+  deriveKey(oldP, new Uint8Array(b64decode(meta.salt))).then(function (oldKey) {
+    return decryptWithKey(oldKey, meta.verifier).then(function (txt) {
+      if (txt !== VERIFIER_TEXT) throw new Error("bad-password");
+      var salt = window.crypto.getRandomValues(new Uint8Array(16));
+      return deriveKey(newP, salt).then(function (newKey) {
+        return encryptWithKey(newKey, VERIFIER_TEXT).then(function (verifier) {
+          var newMeta = { salt: b64encode(salt), verifier: verifier, createdAt: Date.now() };
+          localStorage.setItem(LS_META, JSON.stringify(newMeta));
+          sessionKey = newKey;
+          return saveState();
+        });
+      });
+    });
+  }).then(function () {
+    audit("auth.change_password", "Mot de passe changé, coffre re-chiffré.");
+    saveState().then(function () {
+      $("cp-old").value = ""; $("cp-new").value = ""; $("cp-new2").value = "";
+      setMsg("Mot de passe changé. Le coffre a été re-chiffré.", true);
+    });
+  }).catch(function () {
+    setMsg("Mot de passe actuel incorrect.");
+  });
+}
+
+/* ================================================================
+   Initialisation
+   ================================================================ */
+(function init() {
+  if (!cryptoOK) {
+    document.body.innerHTML = '<div class="lockwrap"><div class="lockcard"><h1>EtsyDesk</h1><div class="error">Votre navigateur ne prend pas en charge WebCrypto (nécessaire pour chiffrer vos données). Utilisez une version récente de Chrome, Firefox, Edge ou Safari.</div></div></div>';
+    return;
+  }
+  var hasMeta = false;
+  try { hasMeta = !!localStorage.getItem(LS_META); } catch (e) { hasMeta = false; }
+  showLockScreen(hasMeta ? "unlock" : "setup");
+})();
+</script>
+</body>
+</html>
