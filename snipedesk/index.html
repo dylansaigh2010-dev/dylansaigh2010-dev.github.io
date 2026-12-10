@@ -1280,8 +1280,17 @@ function confirmPublish(id) {
     saveState().then(function () { render(); });
     return;
   }
+  // Incident 26/11/2026 : trois annonces en 12 secondes → retrait puis blocage 25019 du compte. Une seule publication par heure, au maximum.
+  var lastPub = 0;
+  state.listings.forEach(function (x) { if (x.publishedAt && x.publishedAt > lastPub) lastPub = x.publishedAt; });
+  if (lastPub && Date.now() - lastPub < 60 * 60 * 1000) {
+    var remaining = Math.ceil((60 * 60 * 1000 - (Date.now() - lastPub)) / 60000);
+    alert("Trop tôt : dernière publication il y a moins d’une heure (encore ~" + remaining + " min). eBay a bloqué un compte le 26/11/2026 après trois annonces publiées en 12 secondes.");
+    return;
+  }
   l.status = "PUBLISHED";
   l.simulated = true;
+  l.publishedAt = Date.now();
   l.armedAt = null;
   audit("listings.publish", "Publication (SIMULATION LOCALE) : " + l.title + ". Aucune annonce réelle créée.");
   saveState().then(function () { render(); });
